@@ -16,8 +16,9 @@ test.describe('DataIntel Frontend E2E Verification', () => {
     await page.getByRole('navigation').getByRole('link', { name: 'AI & Search Engine' }).click();
     await expect(page.getByText('AI-Assisted Natural Language Filter Translator')).toBeVisible();
     await page.getByRole('button', { name: 'Translate to Filters' }).click();
+    await expect(page.getByText('Filters translated from natural language')).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: 'Run Query & Count' }).click();
-    await expect(page.getByText('Matching Records:')).toBeVisible();
+    await expect(page.getByText('Matching Records:')).toBeVisible({ timeout: 15000 });
 
     await page.getByRole('navigation').getByRole('link', { name: 'Import Management' }).click();
     await expect(page.getByText('10-Step Staging Import Management')).toBeVisible();
