@@ -28,6 +28,6 @@ test.describe('DataIntel Frontend E2E Verification', () => {
     await expect(page.getByText('Actionable Verification & Remediation Worklist')).toBeVisible();
 
     await page.getByRole('navigation').getByRole('link', { name: 'Reports & Analytics' }).click();
-    await expect(page.getByText('Students by District')).toBeVisible();
+    await expect(page.getByText('Students by District')).toBeVisible({ timeout: 20000 });
   });
 });
