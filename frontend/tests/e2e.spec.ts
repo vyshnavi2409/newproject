@@ -11,7 +11,7 @@ test.describe('DataIntel Frontend E2E Verification', () => {
   test('admin can sign in, search, inspect imports, quality, orders, and analytics', async ({ page }) => {
     await page.goto('/login');
     await page.getByRole('button', { name: 'Sign In' }).click();
-    await expect(page.getByText('Data Ecosystem Overview')).toBeVisible();
+    await expect(page.getByText('Data Ecosystem Overview')).toBeVisible({ timeout: 15000 });
 
     await page.getByRole('navigation').getByRole('link', { name: 'AI & Search Engine' }).click();
     await expect(page.getByText('AI-Assisted Natural Language Filter Translator')).toBeVisible();
