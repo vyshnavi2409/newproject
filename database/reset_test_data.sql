@@ -1,0 +1,35 @@
+-- Run this before going live if you want to wipe test/benchmark records while preserving
+-- reference seed data (roles, permissions, taxonomy_categories, skills, data_sources, admin users).
+
+TRUNCATE TABLE
+    customer_download_logs,
+    dataset_export_items,
+    dataset_exports,
+    customer_orders,
+    dedup_candidates,
+    field_verifications,
+    record_provenance,
+    import_staging_rows,
+    import_batches,
+    suppression_list,
+    student_preferred_locations,
+    student_experiences,
+    student_certifications,
+    student_skills,
+    students,
+    hr_hiring_roles,
+    job_skills,
+    job_openings,
+    hr_contacts,
+    company_locations,
+    company_categories,
+    companies,
+    college_departments,
+    colleges,
+    candidate_qualifications,
+    candidate_skills,
+    candidates,
+    training_enrollments,
+    custom_domain_records,
+    audit_logs
+RESTART IDENTITY CASCADE;

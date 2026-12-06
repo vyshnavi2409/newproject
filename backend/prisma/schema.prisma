@@ -1,0 +1,895 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VerificationLevel {
+  unverified
+  format_validated
+  contact_verified
+  source_verified
+  fully_verified
+  needs_review
+  inactive
+  rejected
+
+  @@map("verification_level_enum")
+}
+
+enum RecordStatus {
+  active
+  pending_review
+  merged
+  suppressed
+  archived
+
+  @@map("record_status_enum")
+}
+
+enum SharingEligibility {
+  approved_all
+  approved_restricted
+  internal_only
+  blocked
+
+  @@map("sharing_eligibility_enum")
+}
+
+enum EntityType {
+  student
+  hr_contact
+  company
+  college
+  job_opening
+  candidate
+  custom_domain
+
+  @@map("entity_type_enum")
+}
+
+enum SourceType {
+  whatsapp
+  apply_cloud
+  college_database
+  excel_import
+  csv_import
+  google_sheets
+  manual_entry
+  external_api
+
+  @@map("source_type_enum")
+}
+
+model Location {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  country       String   @default("India") @db.VarChar(100)
+  state         String?  @db.VarChar(120)
+  district      String?  @db.VarChar(120)
+  city          String?  @db.VarChar(120)
+  pincode       String?  @db.VarChar(20)
+  normalizedKey String   @unique @map("normalized_key") @db.VarChar(400)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  colleges              College[]
+  hqCompanies           Company[]                   @relation("CompanyHQ")
+  companyOffices        CompanyLocation[]
+  hrContacts            HrContact[]
+  jobOpenings           JobOpening[]
+  candidates            Candidate[]
+  customers             Customer[]
+  customDomainRecords   CustomDomainRecord[]
+  studentPreferredLocs  StudentPreferredLocation[]
+
+  @@index([country, state, district, city], map: "idx_locations_hierarchy")
+  @@map("locations")
+}
+
+model TaxonomyCategory {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taxonomyType   String   @map("taxonomy_type") @db.VarChar(60)
+  code           String   @db.VarChar(80)
+  name           String   @db.VarChar(150)
+  normalizedName String   @map("normalized_name") @db.VarChar(150)
+  parentId       String?  @map("parent_id") @db.Uuid
+  isActive       Boolean  @default(true) @map("is_active")
+  sortOrder      Int      @default(0) @map("sort_order")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  parent               TaxonomyCategory?  @relation("TaxonomyTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children             TaxonomyCategory[] @relation("TaxonomyTree")
+  collegeDeptDegrees   CollegeDepartment[] @relation("DeptDegree")
+  collegeDeptBranches  CollegeDepartment[] @relation("DeptBranch")
+  studentDegrees       Student[]          @relation("StudentDegree")
+  studentBranches      Student[]          @relation("StudentBranch")
+  studentSpecs         Student[]          @relation("StudentSpec")
+  industryCompanies    Company[]          @relation("CompanyIndustry")
+  companyCategories    CompanyCategory[]
+  hrHiringRoles        HrHiringRole[]
+  jobRoleCategories    JobOpening[]       @relation("JobRoleCategory")
+  customerIndustries   Customer[]         @relation("CustomerIndustry")
+
+  @@unique([taxonomyType, normalizedName])
+  @@index([taxonomyType, isActive, sortOrder], map: "idx_taxonomy_type_active")
+  @@map("taxonomy_categories")
+}
+
+model Skill {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String   @db.VarChar(120)
+  normalizedName String   @unique @map("normalized_name") @db.VarChar(120)
+  skillType      String   @default("technical_skill") @map("skill_type") @db.VarChar(40)
+  aliases        String[] @default([])
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  studentSkills        StudentSkill[]
+  jobSkills            JobSkill[]
+  candidateSkills      CandidateSkill[]
+  trainingProgramSkill TrainingProgramSkill[]
+
+  @@map("skills")
+}
+
+model Role {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String           @unique @db.VarChar(50)
+  name        String           @db.VarChar(100)
+  description String?
+  permissions RolePermission[]
+  users       User[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String           @unique @db.VarChar(100)
+  description String?
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model DataSource {
+  id                 String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name               String     @unique @db.VarChar(150)
+  sourceType         SourceType @map("source_type")
+  reliabilityScore   Int        @default(70) @map("reliability_score") @db.SmallInt
+  authorizationNotes String?    @map("authorization_notes")
+  isActive           Boolean    @default(true) @map("is_active")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  students            Student[]
+  companies           Company[]
+  hrContacts          HrContact[]
+  jobOpenings         JobOpening[]
+  candidates          Candidate[]
+  customDomainRecords CustomDomainRecord[]
+  importBatches       ImportBatch[]
+  recordProvenances   RecordProvenance[]
+
+  @@map("data_sources")
+}
+
+model College {
+  id                        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  collegeUid                String            @unique @default(dbgenerated("('COL-' || lpad(nextval('seq_college_uid')::text, 6, '0'))")) @map("college_uid") @db.VarChar(24)
+  name                      String            @db.VarChar(255)
+  normalizedName            String            @map("normalized_name") @db.VarChar(255)
+  locationId                String?           @map("location_id") @db.Uuid
+  address                   String?
+  universityAffiliation     String?           @map("university_affiliation") @db.VarChar(200)
+  collegeType               String?           @default("Engineering") @map("college_type") @db.VarChar(60)
+  website                   String?           @db.VarChar(255)
+  placementCellEmail        String?           @map("placement_cell_email") @db.VarChar(255)
+  placementCellPhone        String?           @map("placement_cell_phone") @db.VarChar(25)
+  overallVerificationStatus VerificationLevel @default(unverified) @map("overall_verification_status")
+  recordStatus              RecordStatus      @default(active) @map("record_status")
+  createdAt                 DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  location    Location?           @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  departments CollegeDepartment[]
+  students    Student[]
+
+  @@index([locationId], map: "idx_colleges_location")
+  @@map("colleges")
+}
+
+model CollegeDepartment {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  collegeId  String            @map("college_id") @db.Uuid
+  degreeId   String?           @map("degree_id") @db.Uuid
+  branchId   String            @map("branch_id") @db.Uuid
+  intakeSize Int?              @map("intake_size")
+
+  college College           @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  degree  TaxonomyCategory? @relation("DeptDegree", fields: [degreeId], references: [id], onDelete: Restrict)
+  branch  TaxonomyCategory  @relation("DeptBranch", fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([collegeId, degreeId, branchId])
+  @@map("college_departments")
+}
+
+model Student {
+  id                        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentUid                String             @unique @default(dbgenerated("('STU-' || lpad(nextval('seq_student_uid')::text, 6, '0'))")) @map("student_uid") @db.VarChar(24)
+  fullName                  String             @map("full_name") @db.VarChar(200)
+  normalizedName            String             @map("normalized_name") @db.VarChar(200)
+  email                     String?            @db.VarChar(255)
+  mobileE164                String?            @map("mobile_e164") @db.VarChar(25)
+  altMobileE164             String?            @map("alt_mobile_e164") @db.VarChar(25)
+  collegeId                 String?            @map("college_id") @db.Uuid
+  degreeId                  String?            @map("degree_id") @db.Uuid
+  branchId                  String?            @map("branch_id") @db.Uuid
+  specializationId          String?            @map("specialization_id") @db.Uuid
+  currentYearOfStudy        Int?               @map("current_year_of_study") @db.SmallInt
+  admissionYear             Int?               @map("admission_year") @db.SmallInt
+  graduationYear            Int?               @map("graduation_year") @db.SmallInt
+  cgpa                      Decimal?           @db.Decimal(4, 2)
+  percentage                Decimal?           @db.Decimal(5, 2)
+  activeBacklogs            Int?               @map("active_backlogs") @db.SmallInt
+  resumeUrl                 String?            @map("resume_url")
+  placementStatus           String?            @default("seeking") @map("placement_status") @db.VarChar(50)
+  jobPreferences            Json               @default("{}") @map("job_preferences")
+  primarySourceId           String?            @map("primary_source_id") @db.Uuid
+  overallVerificationStatus VerificationLevel  @default(unverified) @map("overall_verification_status")
+  recordStatus              RecordStatus       @default(active) @map("record_status")
+  sharingEligibility        SharingEligibility @default(internal_only) @map("sharing_eligibility")
+  permittedPurposes         String[]           @default([]) @map("permitted_purposes")
+  lastVerifiedAt            DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  internalRemarks           String?            @map("internal_remarks")
+  mergedIntoId              String?            @map("merged_into_id") @db.Uuid
+  createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  college            College?                   @relation(fields: [collegeId], references: [id], onDelete: Restrict)
+  degree             TaxonomyCategory?          @relation("StudentDegree", fields: [degreeId], references: [id], onDelete: Restrict)
+  branch             TaxonomyCategory?          @relation("StudentBranch", fields: [branchId], references: [id], onDelete: Restrict)
+  specialization     TaxonomyCategory?          @relation("StudentSpec", fields: [specializationId], references: [id], onDelete: Restrict)
+  primarySource      DataSource?                @relation(fields: [primarySourceId], references: [id], onDelete: SetNull)
+  mergedInto         Student?                   @relation("StudentMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom         Student[]                  @relation("StudentMerge")
+  skills             StudentSkill[]
+  certifications     StudentCertification[]
+  experiences        StudentExperience[]
+  preferredLocations StudentPreferredLocation[]
+  candidateProfile   Candidate?
+
+  @@index([recordStatus, sharingEligibility, overallVerificationStatus, graduationYear, currentYearOfStudy, branchId, collegeId], map: "idx_students_filter_composite")
+  @@map("students")
+}
+
+model StudentSkill {
+  studentId   String  @map("student_id") @db.Uuid
+  skillId     String  @map("skill_id") @db.Uuid
+  proficiency String? @default("intermediate") @db.VarChar(30)
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([studentId, skillId])
+  @@index([skillId, studentId], map: "idx_student_skills_skill")
+  @@map("student_skills")
+}
+
+model StudentCertification {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId     String  @map("student_id") @db.Uuid
+  title         String  @db.VarChar(200)
+  issuingOrg    String? @map("issuing_org") @db.VarChar(150)
+  issuedYear    Int?    @map("issued_year") @db.SmallInt
+  credentialUrl String? @map("credential_url")
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("student_certifications")
+}
+
+model StudentExperience {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId      String   @map("student_id") @db.Uuid
+  expType        String   @map("exp_type") @db.VarChar(30)
+  title          String   @db.VarChar(200)
+  organization   String?  @db.VarChar(150)
+  durationMonths Decimal? @map("duration_months") @db.Decimal(4, 1)
+  description    String?
+  techStack      String[] @default([]) @map("tech_stack")
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("student_experiences")
+}
+
+model StudentPreferredLocation {
+  studentId  String   @map("student_id") @db.Uuid
+  locationId String   @map("location_id") @db.Uuid
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@id([studentId, locationId])
+  @@map("student_preferred_locations")
+}
+
+model Company {
+  id                        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyUid                String            @unique @default(dbgenerated("('CMP-' || lpad(nextval('seq_company_uid')::text, 6, '0'))")) @map("company_uid") @db.VarChar(24)
+  name                      String            @db.VarChar(255)
+  normalizedName            String            @map("normalized_name") @db.VarChar(255)
+  domain                    String?           @db.VarChar(255)
+  website                   String?           @db.VarChar(255)
+  linkedinUrl               String?           @map("linkedin_url")
+  careersPageUrl            String?           @map("careers_page_url")
+  industryId                String?           @map("industry_id") @db.Uuid
+  companyType               String?           @map("company_type") @db.VarChar(60)
+  employeeSizeRange         String?           @map("employee_size_range") @db.VarChar(50)
+  hqLocationId              String?           @map("hq_location_id") @db.Uuid
+  primarySourceId           String?           @map("primary_source_id") @db.Uuid
+  overallVerificationStatus VerificationLevel @default(unverified) @map("overall_verification_status")
+  recordStatus              RecordStatus      @default(active) @map("record_status")
+  lastVerifiedAt            DateTime?         @map("last_verified_at") @db.Timestamptz(6)
+  internalRemarks           String?           @map("internal_remarks")
+  mergedIntoId              String?           @map("merged_into_id") @db.Uuid
+  createdAt                 DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  industry      TaxonomyCategory? @relation("CompanyIndustry", fields: [industryId], references: [id], onDelete: Restrict)
+  hqLocation    Location?         @relation("CompanyHQ", fields: [hqLocationId], references: [id], onDelete: Restrict)
+  primarySource DataSource?       @relation(fields: [primarySourceId], references: [id], onDelete: SetNull)
+  mergedInto    Company?          @relation("CompanyMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom    Company[]         @relation("CompanyMerge")
+  categories    CompanyCategory[]
+  locations     CompanyLocation[]
+  hrContacts    HrContact[]
+  jobOpenings   JobOpening[]
+
+  @@index([industryId, companyType, recordStatus], map: "idx_companies_industry_type")
+  @@map("companies")
+}
+
+model CompanyCategory {
+  companyId  String           @map("company_id") @db.Uuid
+  categoryId String           @map("category_id") @db.Uuid
+  company    Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category   TaxonomyCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([companyId, categoryId])
+  @@index([categoryId, companyId], map: "idx_company_categories_cat")
+  @@map("company_categories")
+}
+
+model CompanyLocation {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId      String   @map("company_id") @db.Uuid
+  locationId     String   @map("location_id") @db.Uuid
+  isHeadquarters Boolean  @default(false) @map("is_headquarters")
+  officeLabel    String?  @map("office_label") @db.VarChar(100)
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  location       Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@unique([companyId, locationId])
+  @@index([locationId, companyId], map: "idx_company_locations_loc")
+  @@map("company_locations")
+}
+
+model HrContact {
+  id                        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hrUid                     String             @unique @default(dbgenerated("('HR-' || lpad(nextval('seq_hr_uid')::text, 6, '0'))")) @map("hr_uid") @db.VarChar(24)
+  fullName                  String             @map("full_name") @db.VarChar(200)
+  normalizedName            String             @map("normalized_name") @db.VarChar(200)
+  designation               String?            @db.VarChar(150)
+  department                String?            @db.VarChar(120)
+  companyId                 String             @map("company_id") @db.Uuid
+  officeLocationId          String?            @map("office_location_id") @db.Uuid
+  officialEmail             String?            @map("official_email") @db.VarChar(255)
+  professionalPhoneE164     String?            @map("professional_phone_e164") @db.VarChar(25)
+  linkedinUrl               String?            @map("linkedin_url")
+  hiringSpecialization      String?            @map("hiring_specialization")
+  hiringExperienceYears     Int?               @map("hiring_experience_years") @db.SmallInt
+  primarySourceId           String?            @map("primary_source_id") @db.Uuid
+  overallVerificationStatus VerificationLevel  @default(unverified) @map("overall_verification_status")
+  recordStatus              RecordStatus       @default(active) @map("record_status")
+  sharingEligibility        SharingEligibility @default(internal_only) @map("sharing_eligibility")
+  permittedPurposes         String[]           @default([]) @map("permitted_purposes")
+  lastVerifiedAt            DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  internalRemarks           String?            @map("internal_remarks")
+  mergedIntoId              String?            @map("merged_into_id") @db.Uuid
+  createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company        Company        @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  officeLocation Location?      @relation(fields: [officeLocationId], references: [id], onDelete: Restrict)
+  primarySource  DataSource?    @relation(fields: [primarySourceId], references: [id], onDelete: SetNull)
+  mergedInto     HrContact?     @relation("HrMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom     HrContact[]    @relation("HrMerge")
+  hiringRoles    HrHiringRole[]
+  jobOpenings    JobOpening[]
+
+  @@index([companyId, officeLocationId, recordStatus, sharingEligibility, overallVerificationStatus], map: "idx_hr_company_loc")
+  @@map("hr_contacts")
+}
+
+model HrHiringRole {
+  hrContactId    String           @map("hr_contact_id") @db.Uuid
+  roleCategoryId String           @map("role_category_id") @db.Uuid
+  hrContact      HrContact        @relation(fields: [hrContactId], references: [id], onDelete: Cascade)
+  roleCategory   TaxonomyCategory @relation(fields: [roleCategoryId], references: [id], onDelete: Restrict)
+
+  @@id([hrContactId, roleCategoryId])
+  @@index([roleCategoryId, hrContactId], map: "idx_hr_hiring_roles_cat")
+  @@map("hr_hiring_roles")
+}
+
+model JobOpening {
+  id                        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobUid                    String            @unique @default(dbgenerated("('JOB-' || lpad(nextval('seq_job_uid')::text, 6, '0'))")) @map("job_uid") @db.VarChar(24)
+  title                     String            @db.VarChar(200)
+  companyId                 String            @map("company_id") @db.Uuid
+  hrContactId               String?           @map("hr_contact_id") @db.Uuid
+  locationId                String?           @map("location_id") @db.Uuid
+  roleCategoryId            String?           @map("role_category_id") @db.Uuid
+  employmentType            String?           @default("full_time") @map("employment_type") @db.VarChar(50)
+  eligibleGraduationYears   Int[]             @default([]) @map("eligible_graduation_years") @db.SmallInt
+  eligibleBranchIds         String[]          @default([]) @map("eligible_branch_ids") @db.Uuid
+  minCgpa                   Decimal?          @map("min_cgpa") @db.Decimal(4, 2)
+  maxBacklogs               Int?              @map("max_backlogs") @db.SmallInt
+  compensationSummary       String?           @map("compensation_summary") @db.VarChar(120)
+  applicationUrl            String?           @map("application_url")
+  applicationDeadline       DateTime?         @map("application_deadline") @db.Date
+  jobStatus                 String            @default("open") @map("job_status") @db.VarChar(40)
+  primarySourceId           String?           @map("primary_source_id") @db.Uuid
+  overallVerificationStatus VerificationLevel @default(unverified) @map("overall_verification_status")
+  recordStatus              RecordStatus      @default(active) @map("record_status")
+  createdAt                 DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company       Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  hrContact     HrContact?        @relation(fields: [hrContactId], references: [id], onDelete: SetNull)
+  location      Location?         @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  roleCategory  TaxonomyCategory? @relation("JobRoleCategory", fields: [roleCategoryId], references: [id], onDelete: Restrict)
+  primarySource DataSource?       @relation(fields: [primarySourceId], references: [id], onDelete: SetNull)
+  skills        JobSkill[]
+
+  @@map("job_openings")
+}
+
+model JobSkill {
+  jobId      String     @map("job_id") @db.Uuid
+  skillId    String     @map("skill_id") @db.Uuid
+  isRequired Boolean    @default(true) @map("is_required")
+  job        JobOpening @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skill      Skill      @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([jobId, skillId])
+  @@map("job_skills")
+}
+
+model Candidate {
+  id                        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  candidateUid              String             @unique @default(dbgenerated("('CND-' || lpad(nextval('seq_candidate_uid')::text, 6, '0'))")) @map("candidate_uid") @db.VarChar(24)
+  studentId                 String?            @unique @map("student_id") @db.Uuid
+  fullName                  String             @map("full_name") @db.VarChar(200)
+  normalizedName            String             @map("normalized_name") @db.VarChar(200)
+  email                     String?            @db.VarChar(255)
+  mobileE164                String?            @map("mobile_e164") @db.VarChar(25)
+  currentLocationId         String?            @map("current_location_id") @db.Uuid
+  highestQualification      String?            @map("highest_qualification") @db.VarChar(150)
+  totalExperienceMonths     Int                @default(0) @map("total_experience_months") @db.SmallInt
+  currentCompany            String?            @map("current_company") @db.VarChar(200)
+  noticePeriodDays          Int?               @map("notice_period_days") @db.SmallInt
+  resumeUrl                 String?            @map("resume_url")
+  approvalStatus            String             @default("pending") @map("approval_status") @db.VarChar(40)
+  primarySourceId           String?            @map("primary_source_id") @db.Uuid
+  overallVerificationStatus VerificationLevel  @default(unverified) @map("overall_verification_status")
+  recordStatus              RecordStatus       @default(active) @map("record_status")
+  sharingEligibility        SharingEligibility @default(internal_only) @map("sharing_eligibility")
+  lastVerifiedAt            DateTime?          @map("last_verified_at") @db.Timestamptz(6)
+  createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student         Student?                 @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  currentLocation Location?                @relation(fields: [currentLocationId], references: [id], onDelete: Restrict)
+  primarySource   DataSource?              @relation(fields: [primarySourceId], references: [id], onDelete: SetNull)
+  skills          CandidateSkill[]
+  qualifications  CandidateQualification[]
+
+  @@map("candidates")
+}
+
+model CandidateSkill {
+  candidateId     String    @map("candidate_id") @db.Uuid
+  skillId         String    @map("skill_id") @db.Uuid
+  yearsExperience Decimal?  @default(0) @map("years_experience") @db.Decimal(4, 1)
+  proficiency     String?   @db.VarChar(30)
+  candidate       Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  skill           Skill     @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([candidateId, skillId])
+  @@map("candidate_skills")
+}
+
+model CandidateQualification {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  candidateId    String    @map("candidate_id") @db.Uuid
+  degreeName     String    @map("degree_name") @db.VarChar(150)
+  specialization String?   @db.VarChar(150)
+  institution    String?   @db.VarChar(255)
+  graduationYear Int?      @map("graduation_year") @db.SmallInt
+  scoreText      String?   @map("score_text") @db.VarChar(40)
+  candidate      Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@map("candidate_qualifications")
+}
+
+model TrainingProgram {
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title         String                 @db.VarChar(200)
+  provider      String?                @db.VarChar(150)
+  deliveryMode  String?                @map("delivery_mode") @db.VarChar(40)
+  durationHours Int?                   @map("duration_hours")
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  skills        TrainingProgramSkill[]
+  enrollments   TrainingEnrollment[]
+
+  @@map("training_programs")
+}
+
+model TrainingProgramSkill {
+  programId String          @map("program_id") @db.Uuid
+  skillId   String          @map("skill_id") @db.Uuid
+  program   TrainingProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  skill     Skill           @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([programId, skillId])
+  @@map("training_program_skills")
+}
+
+model TrainingEnrollment {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityType       EntityType      @map("entity_type")
+  entityId         String          @map("entity_id") @db.Uuid
+  programId        String          @map("program_id") @db.Uuid
+  assessmentScore  Decimal?        @map("assessment_score") @db.Decimal(5, 2)
+  completionStatus String          @default("enrolled") @map("completion_status") @db.VarChar(40)
+  completedAt      DateTime?       @map("completed_at") @db.Timestamptz(6)
+  program          TrainingProgram @relation(fields: [programId], references: [id], onDelete: Restrict)
+
+  @@map("training_enrollments")
+}
+
+model DatasetDomain {
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code            String               @unique @db.VarChar(60)
+  name            String               @db.VarChar(150)
+  description     String?
+  fieldSchemaJson Json                 @default("[]") @map("field_schema_json")
+  isActive        Boolean              @default(true) @map("is_active")
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  records         CustomDomainRecord[]
+
+  @@map("dataset_domains")
+}
+
+model CustomDomainRecord {
+  id                        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  domainId                  String             @map("domain_id") @db.Uuid
+  recordUid                 String             @unique @map("record_uid") @db.VarChar(32)
+  primaryName               String             @map("primary_name") @db.VarChar(255)
+  email                     String?            @db.VarChar(255)
+  mobileE164                String?            @map("mobile_e164") @db.VarChar(25)
+  locationId                String?            @map("location_id") @db.Uuid
+  attributes                Json               @default("{}")
+  primarySourceId           String?            @map("primary_source_id") @db.Uuid
+  overallVerificationStatus VerificationLevel  @default(unverified) @map("overall_verification_status")
+  recordStatus              RecordStatus       @default(active) @map("record_status")
+  sharingEligibility        SharingEligibility @default(internal_only) @map("sharing_eligibility")
+  createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  domain        DatasetDomain @relation(fields: [domainId], references: [id], onDelete: Restrict)
+  location      Location?     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  primarySource DataSource?   @relation(fields: [primarySourceId], references: [id], onDelete: SetNull)
+
+  @@map("custom_domain_records")
+}
+
+model Customer {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerUid      String            @unique @default(dbgenerated("('CUS-' || lpad(nextval('seq_customer_uid')::text, 6, '0'))")) @map("customer_uid") @db.VarChar(24)
+  organizationName String            @map("organization_name") @db.VarChar(255)
+  contactPerson    String            @map("contact_person") @db.VarChar(200)
+  email            String            @db.VarChar(255)
+  mobileE164       String?           @map("mobile_e164") @db.VarChar(25)
+  industryId       String?           @map("industry_id") @db.Uuid
+  locationId       String?           @map("location_id") @db.Uuid
+  customerType     String            @default("enterprise") @map("customer_type") @db.VarChar(60)
+  accountStatus    String            @default("active") @map("account_status") @db.VarChar(30)
+  internalRemarks  String?           @map("internal_remarks")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  industry TaxonomyCategory? @relation("CustomerIndustry", fields: [industryId], references: [id], onDelete: Restrict)
+  location Location?         @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  users    User[]
+  orders   CustomerOrder[]
+
+  @@map("customers")
+}
+
+model User {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String    @unique @db.VarChar(255)
+  fullName     String    @map("full_name") @db.VarChar(200)
+  passwordHash String    @map("password_hash")
+  roleId       String    @map("role_id") @db.Uuid
+  customerId   String?   @map("customer_id") @db.Uuid
+  isActive     Boolean   @default(true) @map("is_active")
+  mfaEnabled   Boolean   @default(false) @map("mfa_enabled")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  role                   Role                   @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  customer               Customer?              @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  uploadedBatches        ImportBatch[]          @relation("BatchUploadedBy")
+  approvedBatches        ImportBatch[]          @relation("BatchApprovedBy")
+  editedStagingRows      ImportStagingRow[]
+  provenances            RecordProvenance[]
+  verifiedFields         FieldVerification[]
+  reviewedDedupPairs     DedupCandidate[]
+  suppressedItems        SuppressionList[]
+  assignedOrders         CustomerOrder[]        @relation("OrderSales")
+  approvedOrders         CustomerOrder[]        @relation("OrderApprover")
+  generatedExports       DatasetExport[]
+  customerDownloadLogs   CustomerDownloadLog[]
+  savedSearches          SavedSearch[]
+  auditLogs              AuditLog[]
+
+  @@map("users")
+}
+
+model ImportBatch {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceId      String     @map("source_id") @db.Uuid
+  entityType    EntityType @map("entity_type")
+  fileName      String?    @map("file_name") @db.VarChar(255)
+  fileFormat    String     @map("file_format") @db.VarChar(30)
+  fileObjectKey String?    @map("file_object_key")
+  columnMapping Json       @default("{}") @map("column_mapping")
+  totalRows     Int        @default(0) @map("total_rows")
+  validRows     Int        @default(0) @map("valid_rows")
+  duplicateRows Int        @default(0) @map("duplicate_rows")
+  errorRows     Int        @default(0) @map("error_rows")
+  importedRows  Int        @default(0) @map("imported_rows")
+  status        String     @default("uploaded") @db.VarChar(40)
+  uploadedById  String     @map("uploaded_by") @db.Uuid
+  approvedById  String?    @map("approved_by") @db.Uuid
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt   DateTime?  @map("completed_at") @db.Timestamptz(6)
+
+  source      DataSource         @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  uploadedBy  User               @relation("BatchUploadedBy", fields: [uploadedById], references: [id], onDelete: Restrict)
+  approvedBy  User?              @relation("BatchApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  stagingRows ImportStagingRow[]
+  provenances RecordProvenance[]
+
+  @@map("import_batches")
+}
+
+model ImportStagingRow {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  batchId          String   @map("batch_id") @db.Uuid
+  rowNumber        Int      @map("row_number")
+  rawData          Json     @map("raw_data")
+  normalizedData   Json     @default("{}") @map("normalized_data")
+  validationErrors Json     @default("[]") @map("validation_errors")
+  missingFields    String[] @default([]) @map("missing_fields")
+  duplicateMatches Json     @default("[]") @map("duplicate_matches")
+  rowAction        String   @default("pending") @map("row_action") @db.VarChar(30)
+  resolvedEntityId String?  @map("resolved_entity_id") @db.Uuid
+  editedById       String?  @map("edited_by") @db.Uuid
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  batch    ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  editedBy User?       @relation(fields: [editedById], references: [id], onDelete: SetNull)
+
+  @@unique([batchId, rowNumber])
+  @@index([batchId, rowAction], map: "idx_staging_batch_action")
+  @@map("import_staging_rows")
+}
+
+model RecordProvenance {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityType    EntityType   @map("entity_type")
+  entityId      String       @map("entity_id") @db.Uuid
+  sourceId      String       @map("source_id") @db.Uuid
+  importBatchId String?      @map("import_batch_id") @db.Uuid
+  externalRefId String?      @map("external_ref_id") @db.VarChar(255)
+  collectedAt   DateTime     @default(now()) @map("collected_at") @db.Timestamptz(6)
+  importedById  String?      @map("imported_by") @db.Uuid
+  rawSnapshot   Json?        @map("raw_snapshot")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  source      DataSource   @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  importedBy  User?        @relation(fields: [importedById], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, collectedAt(sort: Desc)], map: "idx_provenance_entity")
+  @@map("record_provenance")
+}
+
+model FieldVerification {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityType         EntityType        @map("entity_type")
+  entityId           String            @map("entity_id") @db.Uuid
+  fieldName          String            @map("field_name") @db.VarChar(80)
+  verificationStatus VerificationLevel @default(unverified) @map("verification_status")
+  verificationMethod String?           @map("verification_method") @db.VarChar(80)
+  verifiedById       String?           @map("verified_by") @db.Uuid
+  verifiedAt         DateTime?         @map("verified_at") @db.Timestamptz(6)
+  notes              String?
+
+  verifiedBy User? @relation(fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@unique([entityType, entityId, fieldName])
+  @@index([entityType, entityId, verificationStatus], map: "idx_field_verif_lookup")
+  @@map("field_verifications")
+}
+
+model DedupCandidate {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityType      EntityType @map("entity_type")
+  recordAId       String     @map("record_a_id") @db.Uuid
+  recordBId       String     @map("record_b_id") @db.Uuid
+  matchRule       String     @map("match_rule") @db.VarChar(80)
+  similarityScore Decimal    @map("similarity_score") @db.Decimal(5, 2)
+  status          String     @default("pending_review") @db.VarChar(30)
+  reviewedById    String?    @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?  @map("reviewed_at") @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  reviewedBy User? @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, entityType, similarityScore(sort: Desc)], map: "idx_dedup_queue")
+  @@map("dedup_candidates")
+}
+
+model SuppressionList {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entityType     EntityType @map("entity_type")
+  identifierType String     @map("identifier_type") @db.VarChar(40)
+  identifierHash String     @map("identifier_hash") @db.Char(64)
+  reason         String
+  suppressedById String?    @map("suppressed_by") @db.Uuid
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  suppressedBy User? @relation(fields: [suppressedById], references: [id], onDelete: SetNull)
+
+  @@unique([entityType, identifierType, identifierHash])
+  @@map("suppression_list")
+}
+
+model CustomerOrder {
+  id                        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderUid                  String     @unique @default(dbgenerated("('ORD-' || lpad(nextval('seq_order_uid')::text, 6, '0'))")) @map("order_uid") @db.VarChar(24)
+  customerId                String     @map("customer_id") @db.Uuid
+  requirementTitle          String     @map("requirement_title") @db.VarChar(255)
+  requirementDescription    String     @map("requirement_description")
+  targetEntityType          EntityType @map("target_entity_type")
+  filterCriteriaJson        Json       @default("{}") @map("filter_criteria_json")
+  approvedColumns           String[]   @default([]) @map("approved_columns")
+  requestedCount            Int        @map("requested_count")
+  availableCount            Int        @default(0) @map("available_count")
+  approvedCount             Int        @default(0) @map("approved_count")
+  sharedCount               Int        @default(0) @map("shared_count")
+  quotedAmount              Decimal?   @map("quoted_amount") @db.Decimal(12, 2)
+  currency                  String     @default("INR") @db.Char(3)
+  paymentStatus             String     @default("unpaid") @map("payment_status") @db.VarChar(30)
+  orderStatus               String     @default("submitted") @map("order_status") @db.VarChar(40)
+  deliveryStatus            String     @default("pending") @map("delivery_status") @db.VarChar(30)
+  allowReuseAcrossCustomers Boolean    @default(true) @map("allow_reuse_across_customers")
+  assignedSalesId           String?    @map("assigned_sales_id") @db.Uuid
+  approvedById              String?    @map("approved_by") @db.Uuid
+  approvedAt                DateTime?  @map("approved_at") @db.Timestamptz(6)
+  createdAt                 DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  customer      Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  assignedSales User?           @relation("OrderSales", fields: [assignedSalesId], references: [id], onDelete: SetNull)
+  approvedBy    User?           @relation("OrderApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  exports       DatasetExport[]
+
+  @@map("customer_orders")
+}
+
+model DatasetExport {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  datasetUid         String   @unique @default(dbgenerated("('DS-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('seq_dataset_uid')::text, 6, '0'))")) @map("dataset_uid") @db.VarChar(28)
+  orderId            String   @map("order_id") @db.Uuid
+  versionNumber      Int      @default(1) @map("version_number")
+  exportFormat       String   @map("export_format") @db.VarChar(10)
+  approvedFields     String[] @map("approved_fields")
+  recordCount        Int      @map("record_count")
+  fileObjectKey      String   @map("file_object_key")
+  fileChecksumSha256 String   @map("file_checksum_sha256") @db.Char(64)
+  generatedById      String   @map("generated_by") @db.Uuid
+  sharedAt           DateTime? @map("shared_at") @db.Timestamptz(6)
+  expiresAt          DateTime? @map("expires_at") @db.Timestamptz(6)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order        CustomerOrder         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  generatedBy  User                  @relation(fields: [generatedById], references: [id], onDelete: Restrict)
+  items        DatasetExportItem[]
+  downloadLogs CustomerDownloadLog[]
+
+  @@unique([orderId, versionNumber])
+  @@map("dataset_exports")
+}
+
+model DatasetExportItem {
+  id                     String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  exportId               String     @map("export_id") @db.Uuid
+  entityType             EntityType @map("entity_type")
+  entityId               String     @map("entity_id") @db.Uuid
+  exportedFieldsSnapshot Json       @map("exported_fields_snapshot")
+
+  export DatasetExport @relation(fields: [exportId], references: [id], onDelete: Cascade)
+
+  @@index([entityType, entityId, exportId], map: "idx_export_items_trace")
+  @@map("dataset_export_items")
+}
+
+model CustomerDownloadLog {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  exportId       String   @map("export_id") @db.Uuid
+  customerUserId String   @map("customer_user_id") @db.Uuid
+  downloadedAt   DateTime @default(now()) @map("downloaded_at") @db.Timestamptz(6)
+  ipAddress      String?  @map("ip_address") @db.Inet
+  userAgent      String?  @map("user_agent")
+
+  export       DatasetExport @relation(fields: [exportId], references: [id], onDelete: Restrict)
+  customerUser User          @relation(fields: [customerUserId], references: [id], onDelete: Restrict)
+
+  @@map("customer_download_logs")
+}
+
+model SavedSearch {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String     @db.VarChar(150)
+  entityType    EntityType @map("entity_type")
+  filterAstJson Json       @map("filter_ast_json")
+  createdById   String?    @map("created_by") @db.Uuid
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@map("saved_searches")
+}
+
+model AuditLog {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorUserId  String?  @map("actor_user_id") @db.Uuid
+  action       String   @db.VarChar(100)
+  resourceType String   @map("resource_type") @db.VarChar(60)
+  resourceId   String?  @map("resource_id") @db.Uuid
+  detailsJson  Json     @default("{}") @map("details_json")
+  ipAddress    String?  @map("ip_address") @db.Inet
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc), resourceType], map: "idx_audit_logs_time")
+  @@map("audit_logs")
+}
