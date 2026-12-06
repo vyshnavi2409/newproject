@@ -31,45 +31,45 @@ interface NavItem {
   href: string;
   label: string;
   icon: any;
-  adminOnly?: boolean;
+  permission?: string;
 }
 
 const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: 'Overview',
-    items: [{ href: '/', label: 'Dashboard', icon: LayoutDashboard }],
+    items: [{ href: '/', label: 'Dashboard', icon: LayoutDashboard, permission: 'master_db:read' }],
   },
   {
     title: 'Core Databases',
     items: [
-      { href: '/students', label: 'Student Database', icon: GraduationCap },
-      { href: '/hr', label: 'HR Database', icon: Users },
-      { href: '/companies', label: 'Company Database', icon: Building2 },
-      { href: '/colleges', label: 'College Database', icon: School },
-      { href: '/candidates', label: 'Candidates & Jobs', icon: Briefcase },
+      { href: '/students', label: 'Student Database', icon: GraduationCap, permission: 'master_db:read' },
+      { href: '/hr', label: 'HR Database', icon: Users, permission: 'master_db:read' },
+      { href: '/companies', label: 'Company Database', icon: Building2, permission: 'master_db:read' },
+      { href: '/colleges', label: 'College Database', icon: School, permission: 'master_db:read' },
+      { href: '/candidates', label: 'Candidates & Jobs', icon: Briefcase, permission: 'master_db:read' },
     ],
   },
   {
     title: 'Ingestion & Quality',
     items: [
-      { href: '/imports', label: 'Import Management', icon: UploadCloud },
-      { href: '/quality', label: 'Data Verification', icon: ShieldCheck },
+      { href: '/imports', label: 'Import Management', icon: UploadCloud, permission: 'imports:manage' },
+      { href: '/quality', label: 'Data Verification', icon: ShieldCheck, permission: 'quality:verify' },
     ],
   },
   {
     title: 'Intelligence & Commerce',
     items: [
-      { href: '/search', label: 'AI & Search Engine', icon: Search },
-      { href: '/customers', label: 'Customer CRM', icon: UserCheck },
-      { href: '/orders', label: 'Orders & Exports', icon: ShoppingCart },
-      { href: '/analytics', label: 'Reports & Analytics', icon: BarChart3 },
+      { href: '/search', label: 'AI & Search Engine', icon: Search, permission: 'master_db:read' },
+      { href: '/customers', label: 'Customer CRM', icon: UserCheck, permission: 'customers:manage' },
+      { href: '/orders', label: 'Orders & Exports', icon: ShoppingCart, permission: 'orders:scope' },
+      { href: '/analytics', label: 'Reports & Analytics', icon: BarChart3, permission: 'master_db:read' },
     ],
   },
   {
     title: 'Governance',
     items: [
-      { href: '/users', label: 'User Management', icon: UserCog, adminOnly: true },
-      { href: '/settings', label: 'System Settings', icon: Settings },
+      { href: '/users', label: 'User Management', icon: UserCog, permission: 'users:manage' },
+      { href: '/settings', label: 'System Settings', icon: Settings, permission: 'taxonomy:manage' },
     ],
   },
 ];
@@ -79,12 +79,14 @@ const CUSTOMER_NAV: NavItem[] = [
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout, hasPermission } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [globalQ, setGlobalQ] = useState('');
   const [globalResults, setGlobalResults] = useState<any>(null);
+
+  const canAccessNav = (item: NavItem) => !item.permission || hasPermission(item.permission);
 
   if (loading) {
     return (
@@ -151,11 +153,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                      active
-                        ? 'border border-blue-200/70 bg-blue-50/90 font-semibold text-blue-700'
-                        : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
-                    }`}
+                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${active
+                      ? 'border border-blue-200/70 bg-blue-50/90 font-semibold text-blue-700'
+                      : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
+                      }`}
                   >
                     <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-blue-600' : 'text-zinc-400'}`} />
                     <span>{item.label}</span>
@@ -165,7 +166,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : (
             NAV_GROUPS.map((group) => {
-              const visibleItems = group.items.filter((i) => !i.adminOnly || user.roleCode === 'super_admin');
+              const visibleItems = group.items.filter(canAccessNav);
               if (visibleItems.length === 0) return null;
               return (
                 <div key={group.title} className="space-y-1">
@@ -179,11 +180,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                          active
-                            ? 'border border-blue-200/70 bg-blue-50/90 font-semibold text-blue-700 shadow-sm'
-                            : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
-                        }`}
+                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${active
+                          ? 'border border-blue-200/70 bg-blue-50/90 font-semibold text-blue-700 shadow-sm'
+                          : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
+                          }`}
                       >
                         <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-blue-600' : 'text-zinc-400'}`} />
                         <span>{item.label}</span>
@@ -286,7 +286,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="border-b border-zinc-200 bg-white p-3 lg:hidden">
             <div className="grid grid-cols-2 gap-1.5">
               {(isCustomer ? CUSTOMER_NAV : NAV_GROUPS.flatMap((g) => g.items))
-                .filter((item) => !item.adminOnly || user.roleCode === 'super_admin')
+                .filter(canAccessNav)
                 .map((item) => {
                   const Icon = item.icon;
                   return (
