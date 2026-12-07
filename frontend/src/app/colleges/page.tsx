@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, UploadCloud } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { VerificationBadge } from '@/components/VerificationBadge';
+import { ExcelUploadModal } from '@/components/ExcelUploadModal';
 
 export default function CollegesPage() {
   const [items, setItems] = useState<any[]>([]);
@@ -11,6 +12,7 @@ export default function CollegesPage() {
   const [q, setQ] = useState('');
   const [state, setState] = useState('');
   const [showAdd, setShowAdd] = useState(false);
+  const [showUpload, setShowUpload] = useState(false);
   const [form, setForm] = useState({ name: '', city: '', district: '', state: '', universityAffiliation: '' });
 
   const load = async () => {
@@ -43,9 +45,14 @@ export default function CollegesPage() {
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">Single canonical record per institution—thousands of students link here without repeating college metadata.</p>
         </div>
-        <button onClick={() => setShowAdd(true)} className="exec-btn-primary">
-          <Plus className="h-4 w-4" /> Add College
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={() => setShowAdd(true)} className="exec-btn-secondary">
+            <Plus className="h-4 w-4" /> Manual Entry
+          </button>
+          <button onClick={() => setShowUpload(true)} className="exec-btn-primary">
+            <UploadCloud className="h-4 w-4" /> Upload Excel
+          </button>
+        </div>
       </div>
 
       <div className="exec-card grid grid-cols-1 gap-2.5 p-4 md:grid-cols-2">
@@ -102,6 +109,14 @@ export default function CollegesPage() {
           </form>
         </div>
       )}
+
+      <ExcelUploadModal
+        open={showUpload}
+        onClose={() => setShowUpload(false)}
+        entityType="college"
+        entityLabel="Colleges"
+        onSuccess={() => load().catch(() => {})}
+      />
     </div>
   );
 }

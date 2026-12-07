@@ -26,7 +26,7 @@ export default function ImportsPage() {
   const [rows, setRows] = useState<any[]>([]);
   const [rowFilter, setRowFilter] = useState('');
   const [sourceId, setSourceId] = useState('');
-  const [entityType, setEntityType] = useState<'student' | 'hr_contact'>('student');
+  const [entityType, setEntityType] = useState<'student' | 'hr_contact' | 'company' | 'college' | 'candidate'>('student');
   const [importMode, setImportMode] = useState<'file' | 'gsheet' | 'manual'>('file');
   const [file, setFile] = useState<File | null>(null);
   const [sheetUrl, setSheetUrl] = useState('');
@@ -249,6 +249,9 @@ export default function ImportsPage() {
             <select value={entityType} onChange={(e) => setEntityType(e.target.value as any)} className="exec-input">
               <option value="student">Student Database</option>
               <option value="hr_contact">HR & Company Database</option>
+              <option value="company">Company Database</option>
+              <option value="college">College Database</option>
+              <option value="candidate">Candidates Database</option>
             </select>
           </div>
           <div>

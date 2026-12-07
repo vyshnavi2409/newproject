@@ -64,8 +64,60 @@ const HR_HEADER_SYNONYMS: Record<string, string[]> = {
   hiringSpecialization: ['hiring_specialization', 'hiring specialization', 'hiring_experience', 'specialization'],
 };
 
+const CANDIDATE_HEADER_SYNONYMS: Record<string, string[]> = {
+  fullName: ['full_name', 'full name', 'name', 'candidate_name', 'candidate name'],
+  email: ['email', 'email_address', 'e-mail', 'mail'],
+  mobile: ['mobile', 'mobile_number', 'phone', 'phone_number', 'contact', 'contact_no'],
+  highestQualification: ['highest_qualification', 'qualification', 'degree', 'education'],
+  totalExperienceMonths: ['total_experience_months', 'experience_months', 'experience', 'exp_months'],
+  currentCompany: ['current_company', 'company', 'employer', 'organization'],
+  noticePeriodDays: ['notice_period_days', 'notice_period', 'notice'],
+  city: ['city', 'location', 'current_city'],
+  state: ['state'],
+  country: ['country'],
+  skills: ['skills', 'technical_skills', 'skill_set'],
+  resumeUrl: ['resume', 'resume_url', 'cv'],
+};
+
+const COMPANY_HEADER_SYNONYMS: Record<string, string[]> = {
+  name: ['name', 'company', 'company_name', 'company name', 'organization', 'employer'],
+  website: ['website', 'company_website', 'url'],
+  domain: ['domain', 'company_domain'],
+  industry: ['industry', 'sector'],
+  companyType: ['company_type', 'company type', 'type'],
+  companyCategory: ['company_category', 'company category', 'category', 'categories'],
+  city: ['hq_city', 'city', 'location', 'office_city'],
+  state: ['hq_state', 'state'],
+  country: ['country'],
+  linkedinUrl: ['linkedin', 'linkedin_url'],
+  careersPageUrl: ['careers', 'careers_page', 'careers_page_url'],
+  employeeSizeRange: ['employee_size_range', 'employee_size', 'size', 'headcount'],
+};
+
+const COLLEGE_HEADER_SYNONYMS: Record<string, string[]> = {
+  name: ['name', 'college', 'college_name', 'college name', 'institution', 'institute'],
+  universityAffiliation: ['university_affiliation', 'university', 'affiliation'],
+  collegeType: ['college_type', 'type'],
+  website: ['website', 'url'],
+  placementCellEmail: ['placement_cell_email', 'placement_email', 'email'],
+  placementCellPhone: ['placement_cell_phone', 'placement_phone', 'phone', 'mobile'],
+  city: ['city', 'town'],
+  district: ['district'],
+  state: ['state'],
+  country: ['country'],
+};
+
 export function suggestColumnMapping(headers: string[], entityType: EntityType): Record<string, string> {
-  const dict = entityType === 'hr_contact' ? HR_HEADER_SYNONYMS : STUDENT_HEADER_SYNONYMS;
+  const dict =
+    entityType === 'hr_contact'
+      ? HR_HEADER_SYNONYMS
+      : entityType === 'company'
+        ? COMPANY_HEADER_SYNONYMS
+        : entityType === 'college'
+          ? COLLEGE_HEADER_SYNONYMS
+          : entityType === 'candidate'
+            ? CANDIDATE_HEADER_SYNONYMS
+            : STUDENT_HEADER_SYNONYMS;
   const mapping: Record<string, string> = {};
   for (const h of headers) {
     const norm = h.trim().toLowerCase().replace(/[_-]+/g, ' ');
@@ -312,8 +364,38 @@ export async function validateAndScanBatch(batchId: string, overrideMapping?: Re
       if (c.domain) existingCompanyByDomain.set(c.domain.toLowerCase(), { id: c.id, name: c.name });
       existingCompanyNames.push({ id: c.id, name: c.name, norm: c.normalizedName });
     }
+  } else if (batch.entityType === 'company') {
+    const existingCompanies = await prisma.company.findMany({
+      where: { recordStatus: { not: 'merged' } },
+      select: { id: true, name: true, normalizedName: true, domain: true },
+    });
+    for (const c of existingCompanies) {
+      if (c.domain) existingCompanyByDomain.set(c.domain.toLowerCase(), { id: c.id, name: c.name });
+      existingCompanyNames.push({ id: c.id, name: c.name, norm: c.normalizedName });
+    }
+  } else if (batch.entityType === 'candidate') {
+    const existingCandidates = await prisma.candidate.findMany({
+      where: { recordStatus: { not: 'merged' } },
+      select: { id: true, email: true, mobileE164: true },
+    });
+    for (const cand of existingCandidates) {
+      if (cand.email) existingEmailMap.set(cand.email.toLowerCase(), cand.id);
+      if (cand.mobileE164) existingPhoneMap.set(cand.mobileE164, cand.id);
+    }
   }
 
+  const existingCollegeMap = new Map<string, string>();
+  if (batch.entityType === 'college') {
+    const existingColleges = await prisma.college.findMany({
+      where: { recordStatus: { not: 'merged' } },
+      select: { id: true, normalizedName: true },
+    });
+    for (const col of existingColleges) {
+      existingCollegeMap.set(col.normalizedName, col.id);
+    }
+  }
+
+  const seenBatchNames = new Set<string>();
   const seenBatchEmails = new Set<string>();
   const seenBatchPhones = new Set<string>();
 
@@ -339,7 +421,7 @@ export async function validateAndScanBatch(batchId: string, overrideMapping?: Re
     const dupMatches: Array<{ type: string; matchedId?: string; rule: string; similarity: number; label?: string }> = [];
     let resolvedEntityId: string | null = null;
 
-    if (!mapped.fullName) {
+    if (batch.entityType !== 'company' && batch.entityType !== 'college' && !mapped.fullName) {
       errors.push({ field: 'fullName', message: 'Full name is required' });
       missing.push('fullName');
     }
@@ -404,6 +486,181 @@ export async function validateAndScanBatch(batchId: string, overrideMapping?: Re
         location: canonicalizeLocation({
           city: mapped.city,
           district: mapped.district,
+          state: mapped.state,
+          country: mapped.country,
+        }),
+      };
+
+      let rowAction = 'insert';
+      if (errors.length > 0) {
+        rowAction = 'fix_required';
+        errorRows++;
+      } else if (dupMatches.length > 0) {
+        rowAction = dupMatches.some((d) => d.type === 'existing_db') ? 'merge' : 'skip';
+        duplicateRows++;
+      } else {
+        validRows++;
+      }
+
+      updates.push({
+        id: row.id,
+        normalizedData: normalized as Prisma.InputJsonValue,
+        validationErrors: errors as Prisma.InputJsonValue,
+        missingFields: missing,
+        duplicateMatches: dupMatches as Prisma.InputJsonValue,
+        rowAction,
+        resolvedEntityId,
+      });
+    } else if (batch.entityType === 'company') {
+      const compName = mapped.name || mapped.companyName || '';
+      if (!compName) {
+        errors.push({ field: 'name', message: 'Company name is required' });
+        missing.push('name');
+      }
+      const compNorm = normalizeCompanyName(compName);
+      const compDomain = extractDomain(mapped.domain ?? mapped.website);
+
+      if (compDomain && existingCompanyByDomain.has(compDomain)) {
+        const hit = existingCompanyByDomain.get(compDomain)!;
+        dupMatches.push({ type: 'existing_db', matchedId: hit.id, rule: 'exact_domain', similarity: 1.0 });
+        resolvedEntityId = hit.id;
+      } else if (compNorm) {
+        const exactHit = existingCompanyNames.find((c) => c.norm === compNorm);
+        if (exactHit) {
+          dupMatches.push({ type: 'existing_db', matchedId: exactHit.id, rule: 'exact_company_name', similarity: 1.0 });
+          resolvedEntityId = exactHit.id;
+        } else if (seenBatchNames.has(compNorm)) {
+          dupMatches.push({ type: 'intra_batch', rule: 'exact_company_batch', similarity: 1.0 });
+        }
+        seenBatchNames.add(compNorm);
+      }
+
+      const normalized = {
+        ...mapped,
+        name: normalizeWhitespace(compName),
+        normalizedName: compNorm,
+        domain: compDomain,
+        location: canonicalizeLocation({
+          city: mapped.city,
+          state: mapped.state,
+          country: mapped.country,
+        }),
+      };
+
+      let rowAction = 'insert';
+      if (errors.length > 0) {
+        rowAction = 'fix_required';
+        errorRows++;
+      } else if (dupMatches.length > 0) {
+        rowAction = dupMatches.some((d) => d.type === 'existing_db') ? 'merge' : 'skip';
+        duplicateRows++;
+      } else {
+        validRows++;
+      }
+
+      updates.push({
+        id: row.id,
+        normalizedData: normalized as Prisma.InputJsonValue,
+        validationErrors: errors as Prisma.InputJsonValue,
+        missingFields: missing,
+        duplicateMatches: dupMatches as Prisma.InputJsonValue,
+        rowAction,
+        resolvedEntityId,
+      });
+    } else if (batch.entityType === 'college') {
+      const colName = mapped.name || mapped.collegeName || '';
+      if (!colName) {
+        errors.push({ field: 'name', message: 'College name is required' });
+        missing.push('name');
+      }
+      const colNorm = normalizeCollegeName(colName);
+      const emailRes = normalizeEmail(mapped.placementCellEmail);
+      const phoneRes = normalizePhone(mapped.placementCellPhone);
+      if (emailRes.error) errors.push({ field: 'placementCellEmail', message: emailRes.error });
+      if (phoneRes.error) errors.push({ field: 'placementCellPhone', message: phoneRes.error });
+
+      if (colNorm) {
+        const dbHit = existingCollegeMap.get(colNorm);
+        if (dbHit) {
+          dupMatches.push({ type: 'existing_db', matchedId: dbHit, rule: 'exact_college_name', similarity: 1.0 });
+          resolvedEntityId = dbHit;
+        } else if (seenBatchNames.has(colNorm)) {
+          dupMatches.push({ type: 'intra_batch', rule: 'exact_college_batch', similarity: 1.0 });
+        }
+        seenBatchNames.add(colNorm);
+      }
+
+      const normalized = {
+        ...mapped,
+        name: normalizeWhitespace(colName),
+        normalizedName: colNorm,
+        placementCellEmail: emailRes.value,
+        placementCellPhone: phoneRes.value,
+        location: canonicalizeLocation({
+          city: mapped.city,
+          district: mapped.district,
+          state: mapped.state,
+          country: mapped.country,
+        }),
+      };
+
+      let rowAction = 'insert';
+      if (errors.length > 0) {
+        rowAction = 'fix_required';
+        errorRows++;
+      } else if (dupMatches.length > 0) {
+        rowAction = dupMatches.some((d) => d.type === 'existing_db') ? 'merge' : 'skip';
+        duplicateRows++;
+      } else {
+        validRows++;
+      }
+
+      updates.push({
+        id: row.id,
+        normalizedData: normalized as Prisma.InputJsonValue,
+        validationErrors: errors as Prisma.InputJsonValue,
+        missingFields: missing,
+        duplicateMatches: dupMatches as Prisma.InputJsonValue,
+        rowAction,
+        resolvedEntityId,
+      });
+    } else if (batch.entityType === 'candidate') {
+      const emailRes = normalizeEmail(mapped.email);
+      const phoneRes = normalizePhone(mapped.mobile);
+      if (emailRes.error) errors.push({ field: 'email', message: emailRes.error });
+      if (phoneRes.error) errors.push({ field: 'mobile', message: phoneRes.error });
+      if (!emailRes.value) missing.push('email');
+      if (!phoneRes.value) missing.push('mobile');
+
+      if (emailRes.value) {
+        const dbHit = existingEmailMap.get(emailRes.value);
+        if (dbHit) {
+          dupMatches.push({ type: 'existing_db', matchedId: dbHit, rule: 'exact_email', similarity: 1.0 });
+          resolvedEntityId = dbHit;
+        } else if (seenBatchEmails.has(emailRes.value)) {
+          dupMatches.push({ type: 'intra_batch', rule: 'exact_email_batch', similarity: 1.0 });
+        }
+        seenBatchEmails.add(emailRes.value);
+      }
+      if (phoneRes.value) {
+        const dbHit = existingPhoneMap.get(phoneRes.value);
+        if (dbHit && dbHit !== resolvedEntityId) {
+          dupMatches.push({ type: 'existing_db', matchedId: dbHit, rule: 'exact_mobile', similarity: 1.0 });
+          resolvedEntityId = resolvedEntityId ?? dbHit;
+        } else if (seenBatchPhones.has(phoneRes.value)) {
+          dupMatches.push({ type: 'intra_batch', rule: 'exact_mobile_batch', similarity: 1.0 });
+        }
+        seenBatchPhones.add(phoneRes.value);
+      }
+
+      const normalized = {
+        ...mapped,
+        fullName: normalizeWhitespace(mapped.fullName),
+        normalizedName: normalizePersonName(mapped.fullName),
+        email: emailRes.value,
+        mobileE164: phoneRes.value,
+        location: canonicalizeLocation({
+          city: mapped.city,
           state: mapped.state,
           country: mapped.country,
         }),
@@ -1004,6 +1261,246 @@ export async function commitImportBatch(params: {
         data: {
           entityType: 'hr_contact',
           entityId: hr.id,
+          sourceId: batch.sourceId,
+          importBatchId: batch.id,
+          importedById: params.approvedById,
+        },
+      });
+    }
+  } else if (batch.entityType === 'company') {
+    const [existingIndustries, existingCategories] = await Promise.all([
+      prisma.taxonomyCategory.findMany({ where: { taxonomyType: 'industry' } }),
+      prisma.taxonomyCategory.findMany({ where: { taxonomyType: 'company_category' } }),
+    ]);
+    const industryMap = new Map(existingIndustries.map((i) => [i.normalizedName, i.id]));
+    const categoryMap = new Map(existingCategories.map((c) => [c.normalizedName, c.id]));
+    const categoryCodeMap = new Map(existingCategories.map((c) => [c.code.toLowerCase(), c.id]));
+
+    for (const r of rows) {
+      const n = r.normalizedData as any;
+      if (r.rowAction === 'merge' && r.resolvedEntityId) {
+        await prisma.recordProvenance.create({
+          data: {
+            entityType: 'company',
+            entityId: r.resolvedEntityId,
+            sourceId: batch.sourceId,
+            importBatchId: batch.id,
+            importedById: params.approvedById,
+            rawSnapshot: r.rawData as Prisma.InputJsonValue,
+          },
+        });
+        continue;
+      }
+
+      let locId: string | null = null;
+      if (n.location?.normalizedKey) {
+        const loc = await prisma.location.upsert({
+          where: { normalizedKey: n.location.normalizedKey },
+          update: {},
+          create: n.location,
+        });
+        locId = loc.id;
+      }
+
+      let industryId: string | null = null;
+      if (n.industry) {
+        const iKey = String(n.industry).toLowerCase();
+        industryId = industryMap.get(iKey) ?? null;
+        if (!industryId) {
+          const ind = await prisma.taxonomyCategory.upsert({
+            where: { taxonomyType_normalizedName: { taxonomyType: 'industry', normalizedName: iKey } },
+            update: {},
+            create: {
+              taxonomyType: 'industry',
+              code: String(n.industry).toUpperCase().replace(/[^A-Z0-9]/g, '_').slice(0, 30),
+              name: String(n.industry),
+              normalizedName: iKey,
+            },
+          });
+          industryId = ind.id;
+          industryMap.set(iKey, ind.id);
+        }
+      }
+
+      const comp = await prisma.company.create({
+        data: {
+          name: n.name,
+          normalizedName: n.normalizedName || normalizeCompanyName(n.name),
+          domain: n.domain ?? null,
+          website: n.website ?? null,
+          linkedinUrl: n.linkedinUrl ?? null,
+          careersPageUrl: n.careersPageUrl ?? null,
+          employeeSizeRange: n.employeeSizeRange ?? null,
+          companyType: n.companyType ?? null,
+          industryId,
+          hqLocationId: locId,
+          primarySourceId: batch.sourceId,
+          overallVerificationStatus: 'format_validated',
+        },
+      });
+      importedCount++;
+
+      if (locId) {
+        await prisma.companyLocation.upsert({
+          where: { companyId_locationId: { companyId: comp.id, locationId: locId } },
+          update: { isHeadquarters: true },
+          create: { companyId: comp.id, locationId: locId, isHeadquarters: true },
+        });
+      }
+
+      if (n.companyCategory) {
+        for (const catRaw of String(n.companyCategory).split(/[,;|]/)) {
+          const cKey = normalizeWhitespace(catRaw).toLowerCase();
+          if (!cKey) continue;
+          const catId = categoryMap.get(cKey) ?? categoryCodeMap.get(cKey);
+          if (catId) {
+            await prisma.companyCategory.upsert({
+              where: { companyId_categoryId: { companyId: comp.id, categoryId: catId } },
+              update: {},
+              create: { companyId: comp.id, categoryId: catId },
+            });
+          }
+        }
+      }
+
+      await prisma.recordProvenance.create({
+        data: {
+          entityType: 'company',
+          entityId: comp.id,
+          sourceId: batch.sourceId,
+          importBatchId: batch.id,
+          importedById: params.approvedById,
+        },
+      });
+    }
+  } else if (batch.entityType === 'college') {
+    for (const r of rows) {
+      const n = r.normalizedData as any;
+      if (r.rowAction === 'merge' && r.resolvedEntityId) {
+        await prisma.recordProvenance.create({
+          data: {
+            entityType: 'college',
+            entityId: r.resolvedEntityId,
+            sourceId: batch.sourceId,
+            importBatchId: batch.id,
+            importedById: params.approvedById,
+            rawSnapshot: r.rawData as Prisma.InputJsonValue,
+          },
+        });
+        continue;
+      }
+
+      let locId: string | null = null;
+      if (n.location?.normalizedKey) {
+        const loc = await prisma.location.upsert({
+          where: { normalizedKey: n.location.normalizedKey },
+          update: {},
+          create: n.location,
+        });
+        locId = loc.id;
+      }
+
+      const col = await prisma.college.create({
+        data: {
+          name: n.name,
+          normalizedName: n.normalizedName || normalizeCollegeName(n.name),
+          locationId: locId,
+          universityAffiliation: n.universityAffiliation ?? null,
+          collegeType: n.collegeType ?? 'Engineering',
+          website: n.website ?? null,
+          placementCellEmail: n.placementCellEmail ?? null,
+          placementCellPhone: n.placementCellPhone ?? null,
+          overallVerificationStatus: 'format_validated',
+        },
+      });
+      importedCount++;
+
+      await prisma.recordProvenance.create({
+        data: {
+          entityType: 'college',
+          entityId: col.id,
+          sourceId: batch.sourceId,
+          importBatchId: batch.id,
+          importedById: params.approvedById,
+        },
+      });
+    }
+  } else if (batch.entityType === 'candidate') {
+    const existingSkills = await prisma.skill.findMany();
+    const skillMap = new Map(existingSkills.map((s) => [s.normalizedName, s.id]));
+
+    for (const r of rows) {
+      const n = r.normalizedData as any;
+      if (r.rowAction === 'merge' && r.resolvedEntityId) {
+        await prisma.recordProvenance.create({
+          data: {
+            entityType: 'candidate',
+            entityId: r.resolvedEntityId,
+            sourceId: batch.sourceId,
+            importBatchId: batch.id,
+            importedById: params.approvedById,
+            rawSnapshot: r.rawData as Prisma.InputJsonValue,
+          },
+        });
+        continue;
+      }
+
+      let locId: string | null = null;
+      if (n.location?.normalizedKey) {
+        const loc = await prisma.location.upsert({
+          where: { normalizedKey: n.location.normalizedKey },
+          update: {},
+          create: n.location,
+        });
+        locId = loc.id;
+      }
+
+      const cand = await prisma.candidate.create({
+        data: {
+          fullName: n.fullName,
+          normalizedName: n.normalizedName || normalizePersonName(n.fullName),
+          email: n.email ?? null,
+          mobileE164: n.mobileE164 ?? null,
+          currentLocationId: locId,
+          highestQualification: n.highestQualification ?? null,
+          totalExperienceMonths: n.totalExperienceMonths ? Number(n.totalExperienceMonths) : 0,
+          currentCompany: n.currentCompany ?? null,
+          noticePeriodDays: n.noticePeriodDays ? Number(n.noticePeriodDays) : null,
+          resumeUrl: n.resumeUrl ?? null,
+          primarySourceId: batch.sourceId,
+          overallVerificationStatus: 'format_validated',
+          sharingEligibility: sharing,
+        },
+      });
+      importedCount++;
+
+      if (n.skills) {
+        for (const sRaw of String(n.skills).split(/[,;|]/)) {
+          const sClean = normalizeWhitespace(sRaw);
+          if (!sClean) continue;
+          const sKey = sClean.toLowerCase();
+          let skillId = skillMap.get(sKey);
+          if (!skillId) {
+            const sk = await prisma.skill.upsert({
+              where: { normalizedName: sKey },
+              update: {},
+              create: { name: sClean, normalizedName: sKey, skillType: 'technical_skill' },
+            });
+            skillId = sk.id;
+            skillMap.set(sKey, skillId);
+          }
+          await prisma.candidateSkill.upsert({
+            where: { candidateId_skillId: { candidateId: cand.id, skillId } },
+            update: {},
+            create: { candidateId: cand.id, skillId },
+          });
+        }
+      }
+
+      await prisma.recordProvenance.create({
+        data: {
+          entityType: 'candidate',
+          entityId: cand.id,
           sourceId: batch.sourceId,
           importBatchId: batch.id,
           importedById: params.approvedById,

@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Plus, Briefcase, GraduationCap, Layers, Award } from 'lucide-react';
+import { Plus, Briefcase, GraduationCap, Layers, Award, UploadCloud } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { VerificationBadge } from '@/components/VerificationBadge';
+import { ExcelUploadModal } from '@/components/ExcelUploadModal';
 
 export default function CandidatesJobsPage() {
   const [tab, setTab] = useState<'candidates' | 'jobs' | 'training' | 'domains'>('candidates');
@@ -15,6 +16,7 @@ export default function CandidatesJobsPage() {
   const [selectedDomainId, setSelectedDomainId] = useState('');
   const [domainRecords, setDomainRecords] = useState<any[]>([]);
   const [showModal, setShowModal] = useState<'candidate' | 'job' | 'training' | 'domain_record' | null>(null);
+  const [showUpload, setShowUpload] = useState(false);
 
   const [candForm, setCandForm] = useState({ fullName: '', email: '', mobile: '', highestQualification: 'B.Tech CSE', totalExperienceMonths: 12, skillNames: 'Java, Python' });
   const [jobForm, setJobForm] = useState({ title: '', companyId: '', city: 'Hyderabad', state: 'Telangana', employmentType: 'full_time', minCgpa: 7.0, skillNames: 'Python, SQL' });
@@ -120,12 +122,19 @@ export default function CandidatesJobsPage() {
             Interconnected talent readiness, active recruitment openings, training programs & extensible verticals.
           </p>
         </div>
-        <button
-          onClick={() => setShowModal(tab === 'jobs' ? 'job' : tab === 'training' ? 'training' : tab === 'domains' ? 'domain_record' : 'candidate')}
-          className="exec-btn-primary inline-flex items-center gap-1.5"
-        >
-          <Plus className="h-3.5 w-3.5" /> Add {tab === 'jobs' ? 'Job Opening' : tab === 'training' ? 'Training Program' : tab === 'domains' ? 'Domain Record' : 'Candidate'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setShowModal(tab === 'jobs' ? 'job' : tab === 'training' ? 'training' : tab === 'domains' ? 'domain_record' : 'candidate')}
+            className="exec-btn-secondary inline-flex items-center gap-1.5"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add {tab === 'jobs' ? 'Job Opening' : tab === 'training' ? 'Training Program' : tab === 'domains' ? 'Domain Record' : 'Manual'}
+          </button>
+          {tab === 'candidates' && (
+            <button onClick={() => setShowUpload(true)} className="exec-btn-primary inline-flex items-center gap-1.5">
+              <UploadCloud className="h-3.5 w-3.5" /> Upload Excel
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-1 border-b border-zinc-200/80">
@@ -347,6 +356,14 @@ export default function CandidatesJobsPage() {
           </form>
         </div>
       )}
+
+      <ExcelUploadModal
+        open={showUpload}
+        onClose={() => setShowUpload(false)}
+        entityType="candidate"
+        entityLabel="Candidates"
+        onSuccess={() => loadAll().catch(() => {})}
+      />
     </div>
   );
 }

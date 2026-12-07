@@ -47,6 +47,33 @@ importsRouter.get('/templates/:entityType', requireAuth, requirePermission('impo
       '+919849012345', 'https://linkedin.com/in/ananya-hr', 'Hyderabad', 'Telangana', 'India',
       'Software Developer, DevOps Engineer', 'Campus & Lateral Engineering Hiring',
     ]);
+  } else if (entityType === 'company') {
+    ws.addRow([
+      'name', 'website', 'industry', 'company_type', 'company_category',
+      'hq_city', 'hq_state', 'country', 'linkedin_url',
+    ]);
+    ws.addRow([
+      'Apex Cloud Technologies Pvt Ltd', 'https://apexcloud.io', 'IT / Software Development',
+      'MNC', 'MNC Companies', 'Hyderabad', 'Telangana', 'India', 'https://linkedin.com/company/apex-cloud',
+    ]);
+  } else if (entityType === 'college') {
+    ws.addRow([
+      'name', 'city', 'district', 'state', 'country',
+      'university_affiliation', 'college_type', 'website', 'placement_cell_email', 'placement_cell_phone',
+    ]);
+    ws.addRow([
+      'G. Pulla Reddy Engineering College', 'Kurnool', 'Kurnool', 'Andhra Pradesh', 'India',
+      'JNTUA', 'Engineering', 'https://gprec.ac.in', 'placements@gprec.ac.in', '+918518270957',
+    ]);
+  } else if (entityType === 'candidate') {
+    ws.addRow([
+      'full_name', 'email', 'mobile', 'highest_qualification', 'total_experience_months',
+      'current_company', 'notice_period_days', 'city', 'state', 'skills',
+    ]);
+    ws.addRow([
+      'Rohan Kulkarni', 'rohan.kulkarni@example.com', '+919848055123', 'B.Tech CSE', 24,
+      'Nimbus Systems', 30, 'Bengaluru', 'Karnataka', 'Python, FastAPI, PostgreSQL',
+    ]);
   } else {
     ws.addRow([
       'full_name', 'email', 'mobile', 'college_name', 'city', 'district', 'state',
@@ -80,7 +107,7 @@ importsRouter.post(
 
     const schema = z.object({
       sourceId: z.string().uuid(),
-      entityType: z.enum(['student', 'hr_contact']),
+      entityType: z.enum(['student', 'hr_contact', 'company', 'college', 'candidate']),
       fileFormat: z.enum(['xlsx', 'csv', 'google_sheets', 'whatsapp']).optional(),
     });
     const parsed = schema.safeParse(req.body);
@@ -117,7 +144,7 @@ importsRouter.post(
 importsRouter.post('/google-sheet', requireAuth, requirePermission('imports:manage'), async (req: AuthenticatedRequest, res: Response) => {
   const schema = z.object({
     sourceId: z.string().uuid(),
-    entityType: z.enum(['student', 'hr_contact']),
+    entityType: z.enum(['student', 'hr_contact', 'company', 'college', 'candidate']),
     sheetUrl: z.string().url().optional(),
     csvText: z.string().optional(),
   });
@@ -172,7 +199,7 @@ importsRouter.post('/google-sheet', requireAuth, requirePermission('imports:mana
 importsRouter.post('/ingest-json', requireAuth, requirePermission('imports:manage'), async (req: AuthenticatedRequest, res: Response) => {
   const schema = z.object({
     sourceId: z.string().uuid(),
-    entityType: z.enum(['student', 'hr_contact']),
+    entityType: z.enum(['student', 'hr_contact', 'company', 'college', 'candidate']),
     fileName: z.string().default('api_ingestion.json'),
     rows: z.array(z.record(z.unknown())).min(1).max(50000),
     columnMapping: z.record(z.string()).optional(),

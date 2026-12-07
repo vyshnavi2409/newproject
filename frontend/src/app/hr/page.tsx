@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Search, History, ShieldCheck, Plus } from 'lucide-react';
+import { Search, History, ShieldCheck, Plus, UploadCloud } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { VerificationBadge } from '@/components/VerificationBadge';
 import { TraceabilityModal } from '@/components/TraceabilityModal';
+import { ExcelUploadModal } from '@/components/ExcelUploadModal';
 
 export default function HrDatabasePage() {
   const [items, setItems] = useState<any[]>([]);
@@ -19,6 +20,7 @@ export default function HrDatabasePage() {
   const [fieldName, setFieldName] = useState('official_email');
   const [fieldStatus, setFieldStatus] = useState('contact_verified');
   const [showAdd, setShowAdd] = useState(false);
+  const [showUpload, setShowUpload] = useState(false);
   const [form, setForm] = useState({
     fullName: '',
     designation: '',
@@ -85,9 +87,14 @@ export default function HrDatabasePage() {
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">Recruitment professionals linked to canonical companies, categories, locations & hiring roles.</p>
         </div>
-        <button onClick={() => setShowAdd(true)} className="exec-btn-primary">
-          <Plus className="h-4 w-4" /> Add HR Contact
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={() => setShowAdd(true)} className="exec-btn-secondary">
+            <Plus className="h-4 w-4" /> Manual Entry
+          </button>
+          <button onClick={() => setShowUpload(true)} className="exec-btn-primary">
+            <UploadCloud className="h-4 w-4" /> Upload Excel
+          </button>
+        </div>
       </div>
 
       <div className="exec-card grid grid-cols-1 gap-2.5 p-4 md:grid-cols-4">
@@ -201,6 +208,13 @@ export default function HrDatabasePage() {
       )}
 
       <TraceabilityModal entityType="hr_contact" entityId={traceId} onClose={() => setTraceId(null)} />
+      <ExcelUploadModal
+        open={showUpload}
+        onClose={() => setShowUpload(false)}
+        entityType="hr_contact"
+        entityLabel="HR Contacts"
+        onSuccess={() => load().catch(() => {})}
+      />
     </div>
   );
 }

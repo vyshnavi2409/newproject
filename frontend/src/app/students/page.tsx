@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Search, Plus, Columns3, CheckSquare, History, ChevronLeft, ChevronRight, Eye, X, Award, Briefcase } from 'lucide-react';
+import { Search, Plus, Columns3, CheckSquare, History, ChevronLeft, ChevronRight, Eye, X, Award, Briefcase, UploadCloud } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { VerificationBadge } from '@/components/VerificationBadge';
 import { TraceabilityModal } from '@/components/TraceabilityModal';
+import { ExcelUploadModal } from '@/components/ExcelUploadModal';
 
 const ALL_COLUMNS = [
   { key: 'studentUid', label: 'Student ID' },
@@ -38,6 +39,7 @@ export default function StudentsPage() {
   const [certForm, setCertForm] = useState({ title: '', issuingOrg: '', issuedYear: 2025 });
   const [expForm, setExpForm] = useState({ expType: 'internship', title: '', organization: '', durationMonths: 3 });
   const [showAdd, setShowAdd] = useState(false);
+  const [showUpload, setShowUpload] = useState(false);
   const [form, setForm] = useState({ fullName: '', email: '', mobile: '', currentYearOfStudy: 1, graduationYear: 2030, skillNames: 'Python, SQL' });
 
   const load = async () => {
@@ -141,8 +143,11 @@ export default function StudentsPage() {
               </div>
             )}
           </div>
-          <button onClick={() => setShowAdd(true)} className="exec-btn-primary">
-            <Plus className="h-4 w-4" /> Add Student
+          <button onClick={() => setShowAdd(true)} className="exec-btn-secondary">
+            <Plus className="h-4 w-4" /> Manual Entry
+          </button>
+          <button onClick={() => setShowUpload(true)} className="exec-btn-primary">
+            <UploadCloud className="h-4 w-4" /> Upload Excel
           </button>
         </div>
       </div>
@@ -327,6 +332,13 @@ export default function StudentsPage() {
       )}
 
       <TraceabilityModal entityType="student" entityId={traceId} onClose={() => setTraceId(null)} />
+      <ExcelUploadModal
+        open={showUpload}
+        onClose={() => setShowUpload(false)}
+        entityType="student"
+        entityLabel="Students"
+        onSuccess={() => load().catch(() => {})}
+      />
     </div>
   );
 }

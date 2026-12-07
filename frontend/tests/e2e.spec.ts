@@ -32,6 +32,13 @@ test.describe('DataIntel Frontend E2E Verification', () => {
     await page.getByRole('button', { name: 'Run Query & Count' }).click();
     await expect(page.getByText('Matching Records:')).toBeVisible({ timeout: 15000 });
 
+    await page.getByRole('navigation').getByRole('link', { name: 'HR Database' }).click();
+    await expect(page.getByText('HR Contacts Database')).toBeVisible();
+    await page.getByRole('button', { name: 'Upload Excel' }).click();
+    await expect(page.getByText('Upload HR Contacts via Excel')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Download .xlsx Template' })).toBeVisible();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+
     await page.getByRole('navigation').getByRole('link', { name: 'Import Management' }).click();
     await expect(page.getByText('10-Step Staging Import Management')).toBeVisible();
     await expect(page.getByText('Google Sheets Export URL')).toBeVisible();
