@@ -23,7 +23,7 @@ import { ScenicHorizonBackdrop } from '@/components/ScenicHorizonBackdrop';
 export type PortalTab = 'overview' | 'orders' | 'datasets' | 'new' | 'profile';
 
 export function PortalWorkspace({ tab }: { tab: PortalTab }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
   const [customer, setCustomer] = useState<any>(null);
@@ -48,8 +48,9 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
   };
 
   useEffect(() => {
+    if (authLoading || !user) return;
     load().catch(() => setLoading(false));
-  }, []);
+  }, [authLoading, user]);
 
   const allDatasets = orders.flatMap((o) =>
     (o.exports ?? []).map((ex: any) => ({

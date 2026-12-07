@@ -137,7 +137,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = async () => {
     await logout();
-    router.push('/');
+    if (typeof window !== 'undefined') {
+      window.location.assign('/');
+      return;
+    }
+    router.replace('/');
   };
 
   const handleGlobalSearch = async (val: string) => {
@@ -263,37 +267,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          <div className="ml-auto hidden items-center gap-3 lg:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+          <div className="ml-auto flex items-center gap-2 lg:gap-3">
+            <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 sm:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Database Online
             </span>
-            <div className="flex items-center gap-2.5 rounded-xl border border-zinc-200/80 bg-[#F8FAFC] px-2.5 py-1.5">
+            <div className="flex items-center gap-2 rounded-xl border border-zinc-200/80 bg-[#F8FAFC] px-2.5 py-1.5">
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[11px] font-semibold text-[#0369A1]">
                 {initials || 'U'}
               </div>
-              <div className="min-w-0 leading-tight">
+              <div className="hidden min-w-0 leading-tight sm:block">
                 <div className="max-w-[160px] truncate text-xs font-semibold text-zinc-900">{user.fullName}</div>
                 <div className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">
                   {user.roleCode === 'super_admin' ? 'Platform Admin' : 'Customer'}
                 </div>
               </div>
               <button
+                type="button"
                 onClick={handleLogout}
                 title="Sign Out"
-                className="ml-1 rounded-lg p-1 text-zinc-400 transition hover:bg-white hover:text-rose-600"
+                aria-label="Sign Out"
+                className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
               >
                 <LogOut className="h-3.5 w-3.5" />
+                <span>Sign Out</span>
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="rounded-lg border border-zinc-200 p-1.5 text-zinc-700 lg:hidden"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
-
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="rounded-lg border border-zinc-200 p-1.5 text-zinc-700 lg:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </header>
 
         {mobileOpen && (

@@ -53,5 +53,9 @@ test.describe('DataIntel Frontend E2E Verification', () => {
     await expect(page.getByRole('navigation').getByRole('link', { name: /My datasets/ })).toBeVisible();
     await expect(page.getByRole('navigation').getByRole('link', { name: /New request/ })).toBeVisible();
     await expect(page.getByRole('navigation').getByRole('link', { name: /Profile & access/ })).toBeVisible();
+
+    await page.locator('header button[title="Sign Out"]').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('link', { name: 'Sign In' }).first()).toBeVisible({ timeout: 10000 });
   });
 });

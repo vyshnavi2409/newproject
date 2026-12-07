@@ -57,7 +57,12 @@ export function setAuthCookie(res: Response, token: string): void {
 }
 
 export function clearAuthCookie(res: Response): void {
-  res.clearCookie(env.COOKIE_NAME, { path: '/' });
+  res.clearCookie(env.COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production',
+    path: '/',
+  });
 }
 
 export async function requireAuth(
