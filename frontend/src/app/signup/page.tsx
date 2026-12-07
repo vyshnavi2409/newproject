@@ -143,6 +143,9 @@ export default function SignupPage() {
                       <User className="absolute left-3.5 top-3 h-3.5 w-3.5 text-zinc-400" />
                       <input
                         required
+                        type="text"
+                        name="fullName"
+                        autoComplete="name"
                         placeholder="Priya Sharma"
                         value={form.fullName}
                         onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -157,6 +160,9 @@ export default function SignupPage() {
                       <Building2 className="absolute left-3.5 top-3 h-3.5 w-3.5 text-zinc-400" />
                       <input
                         required
+                        type="text"
+                        name="organizationName"
+                        autoComplete="organization"
                         placeholder="Acme Talent Solutions"
                         value={form.organizationName}
                         onChange={(e) => setForm({ ...form, organizationName: e.target.value })}
@@ -173,6 +179,8 @@ export default function SignupPage() {
                         <input
                           required
                           type="email"
+                          name="email"
+                          autoComplete="email"
                           placeholder="you@company.com"
                           value={form.email}
                           onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -185,6 +193,9 @@ export default function SignupPage() {
                       <div className="relative">
                         <Phone className="absolute left-3.5 top-3 h-3.5 w-3.5 text-zinc-400" />
                         <input
+                          type="tel"
+                          name="mobile"
+                          autoComplete="tel"
                           placeholder="9848011223"
                           value={form.mobile}
                           onChange={(e) => setForm({ ...form, mobile: e.target.value })}
@@ -215,6 +226,8 @@ export default function SignupPage() {
                         <input
                           required
                           type="password"
+                          name="password"
+                          autoComplete="new-password"
                           minLength={8}
                           placeholder="Min 8 chars"
                           value={form.password}

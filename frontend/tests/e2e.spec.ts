@@ -22,6 +22,7 @@ test.describe('DataIntel Frontend E2E Verification', () => {
 
   test('admin can sign in, search, inspect imports, quality, orders, and analytics', async ({ page }) => {
     await page.goto('/login');
+    await page.getByRole('button', { name: /Super Admin Demo Login/ }).click();
     await page.getByRole('button', { name: 'Sign In' }).click();
     await expect(page.getByText('Data Ecosystem Overview')).toBeVisible({ timeout: 15000 });
 

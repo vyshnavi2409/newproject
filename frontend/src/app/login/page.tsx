@@ -43,8 +43,8 @@ const OAUTH_MESSAGES: Record<string, string> = {
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState('admin@dataintel.local');
-  const [password, setPassword] = useState('Admin@12345');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -171,6 +171,9 @@ export default function LoginPage() {
                       <Mail className="absolute left-3.5 top-3 h-3.5 w-3.5 text-zinc-400" />
                       <input
                         type="email"
+                        name="email"
+                        autoComplete="email"
+                        placeholder="you@company.com"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -184,6 +187,9 @@ export default function LoginPage() {
                       <Lock className="absolute left-3.5 top-3 h-3.5 w-3.5 text-zinc-400" />
                       <input
                         type="password"
+                        name="password"
+                        autoComplete="current-password"
+                        placeholder="Enter password"
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}

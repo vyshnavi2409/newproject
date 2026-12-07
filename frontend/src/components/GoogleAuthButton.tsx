@@ -53,13 +53,10 @@ export function GoogleAuthButton({ label = 'Continue with Google' }: { label?: s
       </button>
 
       {showConfigTip && (
-        <div className="rounded-xl border border-sky-200/80 bg-[#F0F9FF] p-3 text-[11px] leading-relaxed text-zinc-600">
-          <div className="font-semibold text-zinc-900">Google OAuth Ready to Activate</div>
+        <div className="rounded-xl border border-amber-200/80 bg-amber-50/90 p-3 text-[11px] leading-relaxed text-amber-900">
+          <div className="font-semibold text-zinc-900">Google Sign-In Unavailable</div>
           <p className="mt-1">
-            Add <code className="rounded bg-white px-1 py-0.5 text-[10px] text-zinc-800">GOOGLE_CLIENT_ID</code> and{' '}
-            <code className="rounded bg-white px-1 py-0.5 text-[10px] text-zinc-800">GOOGLE_CLIENT_SECRET</code> in{' '}
-            <code className="rounded bg-white px-1 py-0.5 text-[10px] text-zinc-800">backend/.env</code> with redirect URI{' '}
-            <code className="rounded bg-white px-1 py-0.5 text-[10px] text-zinc-800">http://localhost:3000/api/v1/auth/google/callback</code>, then restart the backend.
+            Google authentication is temporarily unavailable. Please sign in or create your account using your email and password below.
           </p>
         </div>
       )}
