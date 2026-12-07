@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 test.describe('DataIntel Frontend E2E Verification', () => {
   test('renders public landing page, contact/footer, signup, and login presets', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('One trusted hub to verify, manage, and distribute institutional data.')).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('Contact Us')).toBeVisible();
+    await expect(page.getByText('Verified talent & HR data')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#contact').getByText('Contact Us')).toBeVisible();
     await expect(page.getByText('Send an Inquiry')).toBeVisible();
     await expect(page.getByText('All rights reserved.')).toBeVisible();
 

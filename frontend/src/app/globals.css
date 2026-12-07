@@ -40,3 +40,7 @@
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+.font-editorial {
+  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+}
