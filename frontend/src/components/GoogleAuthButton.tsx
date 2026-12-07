@@ -15,6 +15,9 @@ export function GoogleAuthButton({ label = 'Continue with Google' }: { label?: s
 
   const handleClick = () => {
     if (status?.redirectFlowEnabled) {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('dataintel_token');
+      }
       window.location.href = '/api/v1/auth/google/start';
       return;
     }
