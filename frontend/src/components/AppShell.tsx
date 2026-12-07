@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF9FE] text-sm text-zinc-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8FC] text-sm text-zinc-500">
         Loading DataIntel Platform...
       </div>
     );
@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-[#FAF9FE]">
+    <div className="flex min-h-screen bg-[#FAF8FC]">
       {/* Fixed Architectural Light Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-zinc-200/80 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="flex items-center gap-2.5 border-b border-zinc-100 px-5 py-4">

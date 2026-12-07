@@ -471,5 +471,10 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
     expect(repRes.body.hrAnalytics.byCompany).toBeDefined();
     expect(repRes.body.companyAnalytics.withHrCoverage).toBeDefined();
     expect(repRes.body.businessAnalytics.avgOrderFulfilmentHours).toBeDefined();
+
+    // 6. Google Auth status endpoint
+    const googleStatus = await request(app).get('/api/v1/auth/google/status');
+    expect(googleStatus.status).toBe(200);
+    expect(typeof googleStatus.body.enabled).toBe('boolean');
   });
 });

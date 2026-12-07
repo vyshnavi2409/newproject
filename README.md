@@ -133,4 +133,4 @@ npm run dev
 ## Deployment
 
 - **Frontend (Vercel):** Set Root Directory to `frontend` and configure `INTERNAL_API_URL` / `NEXT_PUBLIC_API_URL` to your Render backend URL.
-- **Backend (Render):** Set Root Directory to `backend`, Build Command `npm install && npx prisma generate && npm run build`, Start Command `npm start`, and attach managed PostgreSQL (`DATABASE_URL`), Redis (`REDIS_URL`), strong `JWT_SECRET`, and Amazon S3 credentials (`STORAGE_DRIVER=s3`, `S3_BUCKET`, `S3_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`).
+- **Backend (Render):** Set Root Directory to `backend`, Build Command `npm install && npx prisma generate && npm run build`, Start Command `npm start`, attach managed PostgreSQL (`DATABASE_URL`) and strong `JWT_SECRET`, plus optional Redis (`REDIS_URL`), S3 (`STORAGE_DRIVER=s3`, `S3_BUCKET`, `S3_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`), and Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`).

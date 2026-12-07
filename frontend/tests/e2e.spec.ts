@@ -10,9 +10,11 @@ test.describe('DataIntel Frontend E2E Verification', () => {
 
     await page.getByRole('link', { name: 'Sign Up', exact: true }).first().click();
     await expect(page.getByRole('heading', { name: 'Create Customer Account' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('button', { name: 'Sign up with Google' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Sign In' }).click();
+    await page.getByRole('link', { name: 'Sign In' }).first().click();
     await expect(page.getByText('Sign in to DataIntel')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
     await expect(page.getByText('Quick Demo Role Presets')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
   });

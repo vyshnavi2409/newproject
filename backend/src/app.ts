@@ -79,6 +79,7 @@ export function createApp() {
   const authRateLimiter = createLoginRateLimiter();
   api.use('/auth/login', authRateLimiter);
   api.use('/auth/signup', authRateLimiter);
+  api.use('/auth/google', authRateLimiter);
   api.use('/auth', authRouter);
   api.use('/taxonomy', taxonomyRouter);
   api.use('/colleges', collegesRouter);

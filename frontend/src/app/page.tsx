@@ -22,6 +22,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { LandingPage } from '@/components/LandingPage';
+import { ScenicHorizonBackdrop } from '@/components/ScenicHorizonBackdrop';
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -102,23 +103,26 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header Row */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
-            Data Ecosystem Overview
-          </h1>
-          <p className="mt-0.5 text-xs text-zinc-500">
-            Real-time health across unified databases, verification pipelines, and customer dataset orders.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/imports" className="exec-btn-secondary">
-            <UploadCloud className="h-4 w-4 text-zinc-500" /> Import Data
-          </Link>
-          <Link href="/search" className="exec-btn-primary">
-            <Search className="h-4 w-4" /> AI & Search Engine
-          </Link>
+      {/* Scenic Editorial Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white px-6 py-5 shadow-[0_2px_10px_rgba(27,25,38,0.03)]">
+        <ScenicHorizonBackdrop subtle />
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="font-editorial text-3xl font-normal tracking-tight text-zinc-900">
+              Data Ecosystem Overview
+            </h1>
+            <p className="mt-0.5 text-xs text-zinc-600">
+              Real-time health across unified databases, verification pipelines, and customer dataset orders.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/imports" className="exec-btn-secondary bg-white/95">
+              <UploadCloud className="h-4 w-4 text-zinc-500" /> Import Data
+            </Link>
+            <Link href="/search" className="exec-btn-primary">
+              <Search className="h-4 w-4" /> AI & Search Engine
+            </Link>
+          </div>
         </div>
       </div>
 

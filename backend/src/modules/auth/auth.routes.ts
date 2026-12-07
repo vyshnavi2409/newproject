@@ -1,8 +1,11 @@
-import { Router, Response } from 'express';
+import crypto from 'crypto';
+import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../core/prisma';
+import { env } from '../../config/env';
 import {
   AuthenticatedRequest,
+  AuthUser,
   clearAuthCookie,
   hashPassword,
   requireAuth,
@@ -148,6 +151,235 @@ authRouter.post('/signup', async (req, res: Response) => {
   });
 
   res.status(201).json({ user: authUser, token });
+});
+
+async function findOrProvisionGoogleUser(
+  req: Request,
+  profile: { email: string; name?: string }
+): Promise<AuthUser> {
+  const cleanEmail = (normalizeEmail(profile.email).value ?? profile.email).toLowerCase();
+
+  const existing = await prisma.user.findUnique({
+    where: { email: cleanEmail },
+    include: { role: { include: { permissions: { include: { permission: true } } } } },
+  });
+
+  if (existing) {
+    if (!existing.isActive) {
+      throw Object.assign(new Error('Account is disabled'), { status: 403 });
+    }
+    await prisma.user.update({
+      where: { id: existing.id },
+      data: { lastLoginAt: new Date() },
+    });
+    await recordAudit({
+      req,
+      actorUserId: existing.id,
+      action: 'USER_GOOGLE_LOGIN',
+      resourceType: 'user',
+      resourceId: existing.id,
+    });
+    return {
+      id: existing.id,
+      email: existing.email,
+      fullName: existing.fullName,
+      roleCode: existing.role.code,
+      customerId: existing.customerId,
+      permissions: existing.role.permissions.map((rp) => rp.permission.code),
+    };
+  }
+
+  const customerRole = await prisma.role.findUnique({
+    where: { code: 'customer' },
+    include: { permissions: { include: { permission: true } } },
+  });
+  if (!customerRole) {
+    throw Object.assign(new Error('Customer role is not configured'), { status: 500 });
+  }
+
+  const displayName = normalizeWhitespace(profile.name || cleanEmail.split('@')[0]);
+  const domainPart = cleanEmail.split('@')[1]?.split('.')[0] || 'Organization';
+  const orgName = `${displayName} (${domainPart})`;
+  const randomPassword = crypto.randomBytes(32).toString('hex');
+
+  const createdUser = await prisma.$transaction(async (tx) => {
+    const customer = await tx.customer.create({
+      data: {
+        organizationName: orgName,
+        contactPerson: displayName,
+        email: cleanEmail,
+        customerType: 'enterprise',
+        accountStatus: 'active',
+      },
+    });
+    return tx.user.create({
+      data: {
+        email: cleanEmail,
+        fullName: displayName,
+        passwordHash: hashPassword(randomPassword),
+        roleId: customerRole.id,
+        customerId: customer.id,
+        lastLoginAt: new Date(),
+      },
+    });
+  });
+
+  await recordAudit({
+    req,
+    actorUserId: createdUser.id,
+    action: 'USER_GOOGLE_SIGNUP',
+    resourceType: 'user',
+    resourceId: createdUser.id,
+    details: { email: cleanEmail },
+  });
+
+  return {
+    id: createdUser.id,
+    email: createdUser.email,
+    fullName: createdUser.fullName,
+    roleCode: customerRole.code,
+    customerId: createdUser.customerId,
+    permissions: customerRole.permissions.map((rp) => rp.permission.code),
+  };
+}
+
+function getGoogleRedirectUri(req: Request): string {
+  if (env.GOOGLE_REDIRECT_URI) return env.GOOGLE_REDIRECT_URI;
+  const host = req.get('x-forwarded-host') || req.get('host') || 'localhost:3000';
+  const proto = req.get('x-forwarded-proto') || req.protocol || 'http';
+  return `${proto}://${host}/api/v1/auth/google/callback`;
+}
+
+// Google OAuth Status
+authRouter.get('/google/status', (_req, res: Response) => {
+  res.json({
+    enabled: Boolean(env.GOOGLE_CLIENT_ID),
+    redirectFlowEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    clientId: env.GOOGLE_CLIENT_ID || null,
+  });
+});
+
+// Google OAuth 2.0 Redirect Start
+authRouter.get('/google/start', (req: Request, res: Response) => {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    res.redirect('/login?oauth_error=google_not_configured');
+    return;
+  }
+  const state = crypto.randomBytes(24).toString('hex');
+  res.cookie('dataintel_oauth_state', state, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production',
+    maxAge: 10 * 60 * 1000,
+    path: '/',
+  });
+  const params = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID,
+    redirect_uri: getGoogleRedirectUri(req),
+    response_type: 'code',
+    scope: 'openid email profile',
+    state,
+    prompt: 'select_account',
+  });
+  res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+});
+
+// Google OAuth 2.0 Callback
+authRouter.get('/google/callback', async (req: Request, res: Response) => {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    res.redirect('/login?oauth_error=google_not_configured');
+    return;
+  }
+  const code = String(req.query.code || '');
+  const state = String(req.query.state || '');
+  const cookieState = String((req as any).cookies?.dataintel_oauth_state || '');
+  res.clearCookie('dataintel_oauth_state', { path: '/' });
+
+  if (!code || !state || !cookieState || state !== cookieState) {
+    res.redirect('/login?oauth_error=invalid_state');
+    return;
+  }
+
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: getGoogleRedirectUri(req),
+        grant_type: 'authorization_code',
+      }),
+    });
+    const tokenJson = (await tokenRes.json()) as any;
+    if (!tokenRes.ok || !tokenJson.access_token) {
+      res.redirect('/login?oauth_error=token_exchange_failed');
+      return;
+    }
+
+    const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${tokenJson.access_token}` },
+    });
+    const profile = (await userRes.json()) as any;
+    if (!userRes.ok || !profile.email || !profile.email_verified) {
+      res.redirect('/login?oauth_error=unverified_google_email');
+      return;
+    }
+
+    const authUser = await findOrProvisionGoogleUser(req, {
+      email: profile.email,
+      name: profile.name,
+    });
+    const token = signAuthToken(authUser);
+    setAuthCookie(res, token);
+
+    res.redirect(authUser.roleCode === 'customer' ? '/portal' : '/');
+  } catch {
+    res.redirect('/login?oauth_error=google_auth_failed');
+  }
+});
+
+// Google Identity Services ID Token Sign-In
+authRouter.post('/google', async (req: Request, res: Response) => {
+  if (!env.GOOGLE_CLIENT_ID) {
+    res.status(503).json({
+      error: 'Google Authentication requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend .env.',
+    });
+    return;
+  }
+  const schema = z.object({ credential: z.string().min(10) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.flatten() });
+    return;
+  }
+
+  try {
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(parsed.data.credential)}`
+    );
+    const info = (await verifyRes.json()) as any;
+    if (
+      !verifyRes.ok ||
+      info.aud !== env.GOOGLE_CLIENT_ID ||
+      info.email_verified !== 'true' ||
+      !info.email
+    ) {
+      res.status(401).json({ error: 'Invalid or unverified Google credential.' });
+      return;
+    }
+
+    const authUser = await findOrProvisionGoogleUser(req, {
+      email: info.email,
+      name: info.name,
+    });
+    const token = signAuthToken(authUser);
+    setAuthCookie(res, token);
+    res.json({ user: authUser, token });
+  } catch (err: any) {
+    res.status(err.status ?? 500).json({ error: err.message || 'Google sign-in failed' });
+  }
 });
 
 authRouter.post('/logout', (_req, res: Response) => {

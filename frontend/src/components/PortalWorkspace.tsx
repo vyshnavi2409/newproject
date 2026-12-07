@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, getDownloadUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { ScenicHorizonBackdrop } from '@/components/ScenicHorizonBackdrop';
 
 export type PortalTab = 'overview' | 'orders' | 'datasets' | 'new' | 'profile';
 
@@ -89,28 +90,31 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
 
   return (
     <div className="space-y-6">
-      {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
-            {tab === 'overview' && 'Customer Workspace Overview'}
-            {tab === 'orders' && 'My Orders'}
-            {tab === 'datasets' && 'My Datasets'}
-            {tab === 'new' && 'Submit New Dataset Request'}
-            {tab === 'profile' && 'Profile & Access'}
-          </h1>
-          <p className="mt-0.5 text-xs text-zinc-500">
-            {customer?.organizationName
-              ? `${customer.organizationName} (${customer.customerUid}) • Isolated Customer Portal`
-              : 'Submit custom data requests, track approval & payment status, and download your authorized datasets.'}
-          </p>
-        </div>
+      {/* Scenic Editorial Header Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white px-6 py-5 shadow-[0_2px_10px_rgba(27,25,38,0.03)]">
+        <ScenicHorizonBackdrop subtle />
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="font-editorial text-3xl font-normal tracking-tight text-zinc-900">
+              {tab === 'overview' && 'Customer Workspace Overview'}
+              {tab === 'orders' && 'My Orders'}
+              {tab === 'datasets' && 'My Datasets'}
+              {tab === 'new' && 'Submit New Dataset Request'}
+              {tab === 'profile' && 'Profile & Access'}
+            </h1>
+            <p className="mt-0.5 text-xs text-zinc-600">
+              {customer?.organizationName
+                ? `${customer.organizationName} (${customer.customerUid}) • Isolated Customer Portal`
+                : 'Submit custom data requests, track approval & payment status, and download your authorized datasets.'}
+            </p>
+          </div>
 
-        {tab !== 'new' && (
-          <Link href="/portal/new" className="exec-btn-primary inline-flex items-center gap-1.5">
-            <Plus className="h-3.5 w-3.5" /> New Request
-          </Link>
-        )}
+          {tab !== 'new' && (
+            <Link href="/portal/new" className="exec-btn-primary inline-flex items-center gap-1.5">
+              <Plus className="h-3.5 w-3.5" /> New Request
+            </Link>
+          )}
+        </div>
       </div>
 
       {notice && (
