@@ -163,9 +163,9 @@ export function LandingPage() {
             <div className="rounded-2xl border border-zinc-200/70 bg-white p-4 text-left">
               <div className="relative h-28 overflow-hidden rounded-xl border border-zinc-200/60">
                 <img
-                  src="/images/hero-landscape.jpg"
+                  src="/images/hero-waves.jpg"
                   alt="DataIntel Overview"
-                  className="h-full w-full object-cover object-center"
+                  className="h-full w-full scale-105 object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
                 <div className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 shadow-sm backdrop-blur-sm">
