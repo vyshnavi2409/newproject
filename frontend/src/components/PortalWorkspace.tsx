@@ -1,0 +1,452 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  Download,
+  Plus,
+  PackageCheck,
+  ReceiptText,
+  FileSpreadsheet,
+  ShieldCheck,
+  Building2,
+  Mail,
+  Phone,
+  ArrowRight,
+  Clock,
+} from 'lucide-react';
+import { apiFetch, getDownloadUrl } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
+
+export type PortalTab = 'overview' | 'orders' | 'datasets' | 'new' | 'profile';
+
+export function PortalWorkspace({ tab }: { tab: PortalTab }) {
+  const { user } = useAuth();
+  const router = useRouter();
+  const [orders, setOrders] = useState<any[]>([]);
+  const [customer, setCustomer] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [form, setForm] = useState({
+    requirementTitle: '',
+    requirementDescription: '',
+    targetEntityType: 'student',
+    requestedCount: 1000,
+  });
+
+  const load = async () => {
+    try {
+      const data = await apiFetch('/orders/my');
+      setOrders(data.orders ?? []);
+      setCustomer(data.customer ?? null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load().catch(() => setLoading(false));
+  }, []);
+
+  const allDatasets = orders.flatMap((o) =>
+    (o.exports ?? []).map((ex: any) => ({
+      ...ex,
+      orderUid: o.orderUid,
+      requirementTitle: o.requirementTitle,
+      orderStatus: o.orderStatus,
+    }))
+  );
+
+  const fulfilledCount = orders.filter((o) => o.orderStatus === 'fulfilled').length;
+  const pendingCount = orders.filter((o) => o.orderStatus !== 'fulfilled').length;
+
+  const submitRequirement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setNotice('');
+    try {
+      await apiFetch('/orders/my', {
+        method: 'POST',
+        body: JSON.stringify({ ...form, requestedCount: Number(form.requestedCount) }),
+      });
+      setForm({
+        requirementTitle: '',
+        requirementDescription: '',
+        targetEntityType: 'student',
+        requestedCount: 1000,
+      });
+      await load();
+      setNotice('Dataset requirement submitted successfully.');
+      if (tab === 'new') {
+        router.push('/portal/orders');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+            {tab === 'overview' && 'Customer Workspace Overview'}
+            {tab === 'orders' && 'My Orders'}
+            {tab === 'datasets' && 'My Datasets'}
+            {tab === 'new' && 'Submit New Dataset Request'}
+            {tab === 'profile' && 'Profile & Access'}
+          </h1>
+          <p className="mt-0.5 text-xs text-zinc-500">
+            {customer?.organizationName
+              ? `${customer.organizationName} (${customer.customerUid}) • Isolated Customer Portal`
+              : 'Submit custom data requests, track approval & payment status, and download your authorized datasets.'}
+          </p>
+        </div>
+
+        {tab !== 'new' && (
+          <Link href="/portal/new" className="exec-btn-primary inline-flex items-center gap-1.5">
+            <Plus className="h-3.5 w-3.5" /> New Request
+          </Link>
+        )}
+      </div>
+
+      {notice && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+          {notice}
+        </div>
+      )}
+
+      {/* OVERVIEW VIEW */}
+      {tab === 'overview' && (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-blue-300">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-zinc-500">Total Orders</span>
+                <ReceiptText className="h-4 w-4 text-blue-600" />
+              </div>
+              <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
+                {orders.length}
+              </div>
+              <div className="mt-1 text-[11px] text-zinc-500">All organization orders</div>
+            </Link>
+
+            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-blue-300">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-zinc-500">In Progress / Pending</span>
+                <Clock className="h-4 w-4 text-amber-600" />
+              </div>
+              <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
+                {pendingCount}
+              </div>
+              <div className="mt-1 text-[11px] text-zinc-500">Awaiting scoping or approval</div>
+            </Link>
+
+            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-blue-300">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-zinc-500">Fulfilled Orders</span>
+                <PackageCheck className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
+                {fulfilledCount}
+              </div>
+              <div className="mt-1 text-[11px] text-emerald-700">Ready for download</div>
+            </Link>
+
+            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-blue-300">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-zinc-500">Available Datasets</span>
+                <FileSpreadsheet className="h-4 w-4 text-blue-600" />
+              </div>
+              <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
+                {allDatasets.length}
+              </div>
+              <div className="mt-1 text-[11px] text-zinc-500">Authorized XLSX / CSV files</div>
+            </Link>
+          </div>
+
+          <div className="exec-card p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-zinc-900">Recent Orders &amp; Deliverables</h2>
+              <Link href="/portal/orders" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700">
+                View all orders <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="space-y-3">
+              {orders.slice(0, 3).map((o) => (
+                <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs text-zinc-500">{o.orderUid}</span>
+                      <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-[10px] font-medium uppercase text-blue-700">
+                        {o.orderStatus}
+                      </span>
+                      <span className="rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] uppercase text-zinc-600">
+                        {o.paymentStatus}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-zinc-900">{o.requirementTitle}</div>
+                    <div className="mt-0.5 text-xs text-zinc-500 tabular-nums">
+                      Requested: {o.requestedCount.toLocaleString()} • Shared: {o.sharedCount.toLocaleString()}
+                    </div>
+                  </div>
+                  {(o.exports ?? []).length > 0 ? (
+                    <a
+                      href={getDownloadUrl(`/exports/${o.exports[0].id}/download`)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                    >
+                      <Download className="h-3.5 w-3.5" /> Download {o.exports[0].datasetUid}.{o.exports[0].exportFormat}
+                    </a>
+                  ) : (
+                    <span className="text-xs text-zinc-400">Pending admin preparation</span>
+                  )}
+                </div>
+              ))}
+              {!loading && orders.length === 0 && (
+                <div className="rounded-lg border border-dashed border-zinc-200 py-8 text-center text-xs text-zinc-400">
+                  No orders yet. Click &ldquo;New Request&rdquo; to submit your first dataset requirement.
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* MY ORDERS VIEW */}
+      {tab === 'orders' && (
+        <div className="space-y-3">
+          {orders.map((o) => (
+            <div key={o.id} className="exec-card p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs text-zinc-500">{o.orderUid}</span>
+                    <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-[11px] font-medium uppercase text-blue-700">
+                      {o.orderStatus}
+                    </span>
+                    <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] uppercase text-zinc-600">
+                      {o.paymentStatus}
+                    </span>
+                  </div>
+                  <h2 className="mt-1.5 text-base font-semibold text-zinc-900">{o.requirementTitle}</h2>
+                  <p className="mt-0.5 text-xs text-zinc-600">{o.requirementDescription}</p>
+                  <p className="mt-1.5 text-xs text-zinc-500 tabular-nums">
+                    Requested: <b className="text-zinc-900">{o.requestedCount.toLocaleString()}</b> • Shared:{' '}
+                    <b className="text-emerald-700">{o.sharedCount.toLocaleString()}</b>
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  {(o.exports ?? []).map((ex: any) => (
+                    <a
+                      key={ex.id}
+                      href={getDownloadUrl(`/exports/${ex.id}/download`)}
+                      className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+                    >
+                      <Download className="h-4 w-4" /> Download {ex.datasetUid}.{ex.exportFormat} ({ex.recordCount.toLocaleString()} rows)
+                    </a>
+                  ))}
+                  {(o.exports ?? []).length === 0 && (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+                      <PackageCheck className="h-4 w-4" /> Pending preparation / approval
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+          {!loading && orders.length === 0 && (
+            <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center text-xs text-zinc-500">
+              You have no dataset orders yet. Click &ldquo;New Request&rdquo; to submit a custom dataset requirement.
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MY DATASETS VIEW */}
+      {tab === 'datasets' && (
+        <div className="exec-table-wrap">
+          <table className="min-w-full divide-y divide-zinc-200/80 text-xs">
+            <thead>
+              <tr>
+                <th className="exec-th">Dataset ID</th>
+                <th className="exec-th">Order &amp; Title</th>
+                <th className="exec-th">Rows</th>
+                <th className="exec-th">Approved Columns</th>
+                <th className="exec-th">Download</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100 bg-white">
+              {allDatasets.map((ds) => (
+                <tr key={ds.id} className="hover:bg-zinc-50/70">
+                  <td className="exec-td font-mono text-[11px] font-medium text-blue-700">
+                    {ds.datasetUid} (v{ds.versionNumber})
+                  </td>
+                  <td className="exec-td">
+                    <div className="font-medium text-zinc-900">{ds.requirementTitle}</div>
+                    <div className="text-[11px] text-zinc-500">{ds.orderUid}</div>
+                  </td>
+                  <td className="exec-td font-semibold tabular-nums text-zinc-900">
+                    {ds.recordCount.toLocaleString()}
+                  </td>
+                  <td className="exec-td text-[11px] text-zinc-500">
+                    {(ds.approvedFields ?? []).join(', ') || '—'}
+                  </td>
+                  <td className="exec-td">
+                    <a
+                      href={getDownloadUrl(`/exports/${ds.id}/download`)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                    >
+                      <Download className="h-3.5 w-3.5" /> {ds.exportFormat.toUpperCase()}
+                    </a>
+                  </td>
+                </tr>
+              ))}
+              {!loading && allDatasets.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-10 text-center text-xs text-zinc-400">
+                    No fulfilled datasets ready for download yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* NEW REQUEST VIEW */}
+      {tab === 'new' && (
+        <div className="max-w-xl">
+          <form onSubmit={submitRequirement} className="exec-card space-y-4 p-6">
+            <div>
+              <h2 className="text-base font-semibold text-zinc-900">Request Custom Dataset</h2>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                Describe the cohort or company contacts you need. Platform Admin will scope availability, approve, and publish your dataset here.
+              </p>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-zinc-700">Request Title</label>
+              <input
+                required
+                placeholder="e.g. 2,000 CSE & ECE Students in Andhra Pradesh"
+                value={form.requirementTitle}
+                onChange={(e) => setForm({ ...form, requirementTitle: e.target.value })}
+                className="exec-input w-full"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-zinc-700">Filter Criteria &amp; Notes</label>
+              <textarea
+                required
+                rows={4}
+                placeholder="Specify state, district, branch, graduation year, company category, hiring roles, or skills..."
+                value={form.requirementDescription}
+                onChange={(e) => setForm({ ...form, requirementDescription: e.target.value })}
+                className="exec-input w-full"
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Target Database</label>
+                <select
+                  value={form.targetEntityType}
+                  onChange={(e) => setForm({ ...form, targetEntityType: e.target.value })}
+                  className="exec-input w-full"
+                >
+                  <option value="student">Student Database</option>
+                  <option value="hr_contact">HR Database</option>
+                  <option value="candidate">Candidate Database</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Requested Record Count</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100000}
+                  value={form.requestedCount}
+                  onChange={(e) => setForm({ ...form, requestedCount: Number(e.target.value) })}
+                  className="exec-input w-full"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Link href="/portal/orders" className="exec-btn-secondary">Cancel</Link>
+              <button type="submit" disabled={submitting} className="exec-btn-primary">
+                {submitting ? 'Submitting...' : 'Submit Data Request'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* PROFILE & ACCESS VIEW */}
+      {tab === 'profile' && (
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="exec-card space-y-4 p-6">
+            <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
+              <div className="rounded-lg border border-blue-100 bg-blue-50 p-2 text-blue-600">
+                <Building2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-zinc-900">
+                  {customer?.organizationName || 'Customer Organization'}
+                </h2>
+                <p className="font-mono text-[11px] text-zinc-500">{customer?.customerUid || '—'}</p>
+              </div>
+            </div>
+
+            <dl className="space-y-2.5 text-xs">
+              <div className="flex justify-between">
+                <dt className="text-zinc-500">Contact Person</dt>
+                <dd className="font-medium text-zinc-900">{customer?.contactPerson || user?.fullName}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="inline-flex items-center gap-1.5 text-zinc-500"><Mail className="h-3.5 w-3.5" /> Account Email</dt>
+                <dd className="font-medium text-zinc-900">{user?.email}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="inline-flex items-center gap-1.5 text-zinc-500"><Phone className="h-3.5 w-3.5" /> Mobile</dt>
+                <dd className="font-medium text-zinc-900">{customer?.mobileE164 || '—'}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-zinc-500">Organization Type</dt>
+                <dd className="font-medium capitalize text-zinc-900">{customer?.customerType || 'enterprise'}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-zinc-500">Account Status</dt>
+                <dd className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-700">
+                  {customer?.accountStatus || 'active'}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="exec-card space-y-4 p-6">
+            <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
+              <div className="rounded-lg border border-emerald-100 bg-emerald-50 p-2 text-emerald-600">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-zinc-900">Access &amp; Data Isolation</h2>
+                <p className="text-[11px] text-zinc-500">Role: Customer (Row-Level Security Enforced)</p>
+              </div>
+            </div>
+            <p className="text-xs leading-relaxed text-zinc-600">
+              Your portal session is scoped strictly to your organization ID. Orders submitted here are processed by Platform Admin and released exclusively to your account.
+            </p>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {(user?.permissions ?? ['exports:download_own']).map((p) => (
+                <span key={p} className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono text-[10px] text-zinc-700">
+                  {p}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -21,6 +21,7 @@ import {
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { LandingPage } from '@/components/LandingPage';
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -30,11 +31,7 @@ export default function DashboardPage() {
   const [chartView, setChartView] = useState<'branch' | 'state'>('branch');
 
   useEffect(() => {
-    if (loading) return;
-    if (!user) {
-      router.push('/login');
-      return;
-    }
+    if (loading || !user) return;
     if (user.roleCode === 'customer') {
       router.push('/portal');
       return;
@@ -44,6 +41,10 @@ export default function DashboardPage() {
       apiFetch('/analytics/reports').then(setReports).catch(() => {}),
     ]);
   }, [user, loading, router]);
+
+  if (!loading && !user) {
+    return <LandingPage />;
+  }
 
   if (!user || user.roleCode === 'customer') return null;
 

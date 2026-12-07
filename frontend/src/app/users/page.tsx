@@ -7,13 +7,23 @@ import { apiFetch } from '@/lib/api';
 export default function UsersPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [roles, setRoles] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
   const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({ email: '', fullName: '', password: '', roleCode: 'data_manager' });
+  const [form, setForm] = useState({ email: '', fullName: '', password: '', roleCode: 'super_admin', customerId: '' });
 
   const load = async () => {
-    const [u, r] = await Promise.all([apiFetch('/auth/users'), apiFetch('/auth/roles')]);
+    const [u, r, c] = await Promise.all([
+      apiFetch('/auth/users'),
+      apiFetch('/auth/roles'),
+      apiFetch('/customers').catch(() => ({ customers: [] })),
+    ]);
     setUsers(u.users ?? []);
     setRoles(r.roles ?? []);
+    const custs = c.customers ?? [];
+    setCustomers(custs);
+    if (!form.customerId && custs.length > 0) {
+      setForm((prev) => ({ ...prev, customerId: custs[0].id }));
+    }
   };
 
   useEffect(() => {
@@ -22,9 +32,18 @@ export default function UsersPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    await apiFetch('/auth/users', { method: 'POST', body: JSON.stringify(form) });
+    await apiFetch('/auth/users', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: form.email,
+        fullName: form.fullName,
+        password: form.password,
+        roleCode: form.roleCode,
+        customerId: form.roleCode === 'customer' ? form.customerId || null : null,
+      }),
+    });
     setShowAdd(false);
-    setForm({ email: '', fullName: '', password: '', roleCode: 'data_manager' });
+    setForm({ email: '', fullName: '', password: '', roleCode: 'super_admin', customerId: customers[0]?.id ?? '' });
     load();
   };
 
@@ -42,7 +61,7 @@ export default function UsersPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-zinc-900">User Management & RBAC Matrix</h1>
           <p className="mt-0.5 text-xs text-zinc-500">
-            Role-based access controls protecting master records, PII visibility, and export approvals.
+            Two-role access governance: Platform Admins manage all operations and Customers access only their isolated portal.
           </p>
         </div>
         <button onClick={() => setShowAdd(true)} className="exec-btn-primary inline-flex items-center gap-1.5">
@@ -72,7 +91,7 @@ export default function UsersPage() {
                     {u.role?.name}
                   </span>
                 </td>
-                <td className="exec-td text-zinc-600">{u.customer?.organizationName || 'Internal Team'}</td>
+                <td className="exec-td text-zinc-600">{u.customer?.organizationName || 'Platform Team'}</td>
                 <td className="exec-td">
                   <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                     u.isActive ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700' : 'border-zinc-200 bg-zinc-100 text-zinc-500'
@@ -115,10 +134,16 @@ export default function UsersPage() {
             <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="exec-input" />
             <input required type="password" placeholder="Password (min 8 chars)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="exec-input" />
             <select value={form.roleCode} onChange={(e) => setForm({ ...form, roleCode: e.target.value })} className="exec-input">
-              <option value="super_admin">Super Administrator</option>
-              <option value="data_manager">Data Manager</option>
-              <option value="sales_crm">Sales / CRM Team</option>
+              <option value="super_admin">Platform Admin</option>
+              <option value="customer">Customer</option>
             </select>
+            {form.roleCode === 'customer' && (
+              <select required value={form.customerId} onChange={(e) => setForm({ ...form, customerId: e.target.value })} className="exec-input">
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>{c.organizationName} ({c.customerUid})</option>
+                ))}
+              </select>
+            )}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setShowAdd(false)} className="exec-btn-secondary">Cancel</button>
               <button type="submit" className="exec-btn-primary">Create User</button>

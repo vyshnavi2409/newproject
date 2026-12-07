@@ -35,9 +35,6 @@ hrRouter.get('/', requireAuth, requirePermission('master_db:read'), async (req: 
 
   const where: Prisma.HrContactWhereInput = {
     recordStatus: { not: 'merged' },
-    ...(req.user!.roleCode === 'sales_crm'
-      ? { sharingEligibility: { in: ['approved_all', 'approved_restricted'] } }
-      : {}),
     ...(q
       ? {
           OR: [

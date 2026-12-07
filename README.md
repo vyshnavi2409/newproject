@@ -105,10 +105,8 @@ npm run dev
 
 | Role | Email | Password | Access Scope |
 |---|---|---|---|
-| Super Administrator | `admin@dataintel.local` | `Admin@12345` | Full access, approvals, exports, audit logs, users |
-| Data Manager | `datamanager@dataintel.local` | `Manager@12345` | Bulk imports, validation, verification, dedup merges |
-| Sales / CRM Team | `sales@dataintel.local` | `Sales@12345` | Masked PII, approved datasets, quotations, orders |
-| Customer Portal | `customer@acmehire.com` | `Customer@12345` | Isolated `/portal` — own orders & purchased downloads only |
+| Platform Admin | `admin@dataintel.local` | `Admin@12345` | Full access: master databases, imports, verification, CRM, orders, exports, audit logs, users & settings |
+| Customer Portal | `customer@acmehire.com` | `Customer@12345` | Isolated `/portal` — submit requirements, track status & download own purchased datasets only |
 
 ---
 

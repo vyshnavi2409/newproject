@@ -12,6 +12,7 @@ import {
   verifyPassword,
 } from '../../core/auth';
 import { recordAudit } from '../../core/audit';
+import { normalizeEmail, normalizePhone, normalizeWhitespace } from '../../core/normalization';
 
 export const authRouter = Router();
 
@@ -67,6 +68,88 @@ authRouter.post('/login', async (req, res: Response) => {
   res.json({ user: authUser, token });
 });
 
+authRouter.post('/signup', async (req, res: Response) => {
+  const signupSchema = z.object({
+    fullName: z.string().min(2).max(200),
+    organizationName: z.string().min(2).max(255),
+    email: z.string().email(),
+    mobile: z.string().optional(),
+    customerType: z.enum(['recruiter', 'edtech', 'enterprise', 'agency']).default('enterprise'),
+    password: z.string().min(8).max(100),
+  });
+  const parsed = signupSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.flatten() });
+    return;
+  }
+
+  const emailNorm = normalizeEmail(parsed.data.email);
+  const cleanEmail = emailNorm.value ?? parsed.data.email.toLowerCase();
+
+  const existing = await prisma.user.findUnique({ where: { email: cleanEmail } });
+  if (existing) {
+    res.status(409).json({ error: 'An account with this email already exists.' });
+    return;
+  }
+
+  const customerRole = await prisma.role.findUnique({
+    where: { code: 'customer' },
+    include: { permissions: { include: { permission: true } } },
+  });
+  if (!customerRole) {
+    res.status(500).json({ error: 'Customer role is not configured.' });
+    return;
+  }
+
+  const phoneNorm = normalizePhone(parsed.data.mobile);
+
+  const createdUser = await prisma.$transaction(async (tx) => {
+    const customer = await tx.customer.create({
+      data: {
+        organizationName: normalizeWhitespace(parsed.data.organizationName),
+        contactPerson: normalizeWhitespace(parsed.data.fullName),
+        email: cleanEmail,
+        mobileE164: phoneNorm.value,
+        customerType: parsed.data.customerType,
+        accountStatus: 'active',
+      },
+    });
+
+    return tx.user.create({
+      data: {
+        email: cleanEmail,
+        fullName: normalizeWhitespace(parsed.data.fullName),
+        passwordHash: hashPassword(parsed.data.password),
+        roleId: customerRole.id,
+        customerId: customer.id,
+      },
+    });
+  });
+
+  const authUser = {
+    id: createdUser.id,
+    email: createdUser.email,
+    fullName: createdUser.fullName,
+    roleCode: customerRole.code,
+    customerId: createdUser.customerId,
+    permissions: customerRole.permissions.map((rp) => rp.permission.code),
+  };
+
+  const token = signAuthToken(authUser);
+  setAuthCookie(res, token);
+
+  await recordAudit({
+    req,
+    actorUserId: createdUser.id,
+    action: 'USER_SIGNUP',
+    resourceType: 'user',
+    resourceId: createdUser.id,
+    details: { organizationName: parsed.data.organizationName, customerType: parsed.data.customerType },
+  });
+
+  res.status(201).json({ user: authUser, token });
+});
+
 authRouter.post('/logout', (_req, res: Response) => {
   clearAuthCookie(res);
   res.json({ ok: true });
@@ -108,7 +191,7 @@ const createUserSchema = z.object({
   email: z.string().email(),
   fullName: z.string().min(2),
   password: z.string().min(8),
-  roleCode: z.enum(['super_admin', 'data_manager', 'sales_crm', 'customer']),
+  roleCode: z.enum(['super_admin', 'customer']),
   customerId: z.string().uuid().nullable().optional(),
 });
 
@@ -161,7 +244,7 @@ authRouter.post('/users', requireAuth, requirePermission('users:manage'), async 
 authRouter.patch('/users/:id', requireAuth, requirePermission('users:manage'), async (req: AuthenticatedRequest, res: Response) => {
   const bodySchema = z.object({
     isActive: z.boolean().optional(),
-    roleCode: z.enum(['super_admin', 'data_manager', 'sales_crm', 'customer']).optional(),
+    roleCode: z.enum(['super_admin', 'customer']).optional(),
     mfaEnabled: z.boolean().optional(),
   });
   const parsed = bodySchema.safeParse(req.body);

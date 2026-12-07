@@ -8,7 +8,7 @@ export interface AuthUser {
   id: string;
   email: string;
   fullName: string;
-  roleCode: 'super_admin' | 'data_manager' | 'sales_crm' | 'customer' | string;
+  roleCode: 'super_admin' | 'customer' | string;
   customerId: string | null;
   permissions: string[];
 }

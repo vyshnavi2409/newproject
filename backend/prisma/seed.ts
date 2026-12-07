@@ -4,11 +4,9 @@ import { hashPassword } from '../src/core/auth';
 const prisma = new PrismaClient();
 
 async function main() {
-  // Ensure roles & permissions exist (idempotent alongside database/seed.sql)
+  // Ensure ONLY 2 roles exist: Platform Admin (super_admin) and Customer (customer)
   const roleDefs = [
-    { code: 'super_admin', name: 'Super Administrator', description: 'Complete database access, approvals, user & system management.' },
-    { code: 'data_manager', name: 'Data Manager', description: 'Bulk imports, cleaning, verification, deduplication, categories.' },
-    { code: 'sales_crm', name: 'Sales / CRM Team', description: 'Customer management, requirements, approved search, quotations.' },
+    { code: 'super_admin', name: 'Platform Admin', description: 'Complete database access, imports, verification, customer CRM, order approval, exports, audit logs, user & system management.' },
     { code: 'customer', name: 'Customer', description: 'Submit own requirements, view own orders, download purchased datasets.' },
   ];
 
@@ -42,8 +40,6 @@ async function main() {
 
   const rolePermAssign: Record<string, string[]> = {
     super_admin: permCodes,
-    data_manager: ['master_db:read', 'master_db:write', 'pii:read_unmasked', 'imports:manage', 'quality:verify', 'taxonomy:manage'],
-    sales_crm: ['master_db:read', 'customers:manage', 'orders:scope'],
     customer: ['exports:download_own'],
   };
 
@@ -61,44 +57,46 @@ async function main() {
     }
   }
 
-  // Default Users (Admin, Data Manager, Sales, and Demo Customer)
+  // Default Users (Platform Admin and Demo Customer)
   const adminRole = roleMap.get('super_admin')!;
-  const dmRole = roleMap.get('data_manager')!;
-  const salesRole = roleMap.get('sales_crm')!;
   const custRole = roleMap.get('customer')!;
 
-  await prisma.user.upsert({
+  const adminUser = await prisma.user.upsert({
     where: { email: 'admin@dataintel.local' },
-    update: {},
+    update: { fullName: 'Platform Admin', roleId: adminRole.id },
     create: {
       email: 'admin@dataintel.local',
-      fullName: 'Platform Super Admin',
+      fullName: 'Platform Admin',
       passwordHash: hashPassword('Admin@12345'),
       roleId: adminRole.id,
       mfaEnabled: true,
     },
   });
 
-  await prisma.user.upsert({
-    where: { email: 'datamanager@dataintel.local' },
-    update: {},
-    create: {
-      email: 'datamanager@dataintel.local',
-      fullName: 'Lead Data Manager',
-      passwordHash: hashPassword('Manager@12345'),
-      roleId: dmRole.id,
+  // Migrate historical provenance from legacy intermediate accounts, then remove legacy roles/users
+  const legacyUsers = await prisma.user.findMany({
+    where: {
+      OR: [
+        { email: { in: ['datamanager@dataintel.local', 'sales@dataintel.local'] } },
+        { role: { code: { in: ['data_manager', 'sales_crm'] } } },
+      ],
     },
+    select: { id: true },
   });
-
-  await prisma.user.upsert({
-    where: { email: 'sales@dataintel.local' },
-    update: {},
-    create: {
-      email: 'sales@dataintel.local',
-      fullName: 'Enterprise Sales Lead',
-      passwordHash: hashPassword('Sales@12345'),
-      roleId: salesRole.id,
-    },
+  const legacyIds = legacyUsers.map((u) => u.id);
+  if (legacyIds.length > 0) {
+    await prisma.importBatch.updateMany({
+      where: { uploadedById: { in: legacyIds } },
+      data: { uploadedById: adminUser.id },
+    });
+    await prisma.datasetExport.updateMany({
+      where: { generatedById: { in: legacyIds } },
+      data: { generatedById: adminUser.id },
+    });
+    await prisma.user.deleteMany({ where: { id: { in: legacyIds } } });
+  }
+  await prisma.role.deleteMany({
+    where: { code: { in: ['data_manager', 'sales_crm'] } },
   });
 
   // Demo Customer Organization + Customer User

@@ -1,9 +1,7 @@
 -- Initial Reference Seed Data (Roles, Permissions, Taxonomy Categories, Skills, Data Sources)
 
 INSERT INTO roles (code, name, description) VALUES
-    ('super_admin', 'Super Administrator', 'Complete database access, user management, order approval, audit logs, and system settings.'),
-    ('data_manager', 'Data Manager', 'Import records, clean/validate staging rows, manage categories, update verification statuses, resolve duplicates.'),
-    ('sales_crm', 'Sales / CRM Team', 'Manage customers, submit requirements, search approved datasets, prepare quotations, track orders.'),
+    ('super_admin', 'Platform Admin', 'Complete database access, imports, verification, customer CRM, order approval, exports, audit logs, user & system management.'),
     ('customer', 'Customer', 'Submit own requirements, track own order status, and download purchased datasets only.')
 ON CONFLICT (code) DO NOTHING;
 
@@ -27,18 +25,6 @@ ON CONFLICT (code) DO NOTHING;
 -- Assign role permissions
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM roles r, permissions p WHERE r.code = 'super_admin'
-ON CONFLICT DO NOTHING;
-
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r, permissions p
-WHERE r.code = 'data_manager'
-  AND p.code IN ('master_db:read', 'master_db:write', 'pii:read_unmasked', 'imports:manage', 'quality:verify', 'taxonomy:manage')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r, permissions p
-WHERE r.code = 'sales_crm'
-  AND p.code IN ('master_db:read', 'customers:manage', 'orders:scope')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO role_permissions (role_id, permission_id)

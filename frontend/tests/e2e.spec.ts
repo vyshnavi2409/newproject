@@ -1,9 +1,18 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('DataIntel Frontend E2E Verification', () => {
-  test('renders login page with role presets', async ({ page }) => {
-    await page.goto('/login');
-    await expect(page.getByText('Sign in to DataIntel')).toBeVisible();
+  test('renders public landing page, contact/footer, signup, and login presets', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByText('One trusted hub to verify, manage, and distribute institutional data.')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Contact Us')).toBeVisible();
+    await expect(page.getByText('Send an Inquiry')).toBeVisible();
+    await expect(page.getByText('All rights reserved.')).toBeVisible();
+
+    await page.getByRole('link', { name: 'Sign Up', exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: 'Create Customer Account' })).toBeVisible({ timeout: 15000 });
+
+    await page.getByRole('link', { name: 'Sign In' }).click();
+    await expect(page.getByText('Sign in to DataIntel')).toBeVisible({ timeout: 15000 });
     await expect(page.getByText('Quick Demo Role Presets')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
   });
@@ -29,5 +38,16 @@ test.describe('DataIntel Frontend E2E Verification', () => {
 
     await page.getByRole('navigation').getByRole('link', { name: 'Reports & Analytics' }).click();
     await expect(page.getByText('Students by District')).toBeVisible({ timeout: 20000 });
+  });
+
+  test('customer can sign in and navigate workspace options', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByRole('button', { name: /Customer Portal/ }).click();
+    await page.getByRole('button', { name: 'Sign In' }).click();
+    await expect(page.getByRole('heading', { name: 'Customer Workspace Overview' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('navigation').getByRole('link', { name: /My orders/ })).toBeVisible();
+    await expect(page.getByRole('navigation').getByRole('link', { name: /My datasets/ })).toBeVisible();
+    await expect(page.getByRole('navigation').getByRole('link', { name: /New request/ })).toBeVisible();
+    await expect(page.getByRole('navigation').getByRole('link', { name: /Profile & access/ })).toBeVisible();
   });
 });

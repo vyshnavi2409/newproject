@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -22,7 +22,9 @@ import {
   Menu,
   X,
   Database,
-  PackageCheck,
+  ReceiptText,
+  Upload,
+  Plus,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
@@ -32,6 +34,7 @@ interface NavItem {
   label: string;
   icon: any;
   permission?: string;
+  badgeKey?: 'orders' | 'datasets';
 }
 
 const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
@@ -74,8 +77,22 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   },
 ];
 
-const CUSTOMER_NAV: NavItem[] = [
-  { href: '/portal', label: 'My Orders & Downloads', icon: PackageCheck },
+const CUSTOMER_NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
+  {
+    title: 'My Workspace',
+    items: [
+      { href: '/portal', label: 'Overview', icon: LayoutDashboard },
+      { href: '/portal/orders', label: 'My orders', icon: ReceiptText, badgeKey: 'orders' },
+      { href: '/portal/datasets', label: 'My datasets', icon: Upload, badgeKey: 'datasets' },
+      { href: '/portal/new', label: 'New request', icon: Plus },
+    ],
+  },
+  {
+    title: 'Account',
+    items: [
+      { href: '/portal/profile', label: 'Profile & access', icon: Users },
+    ],
+  },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -85,6 +102,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [globalQ, setGlobalQ] = useState('');
   const [globalResults, setGlobalResults] = useState<any>(null);
+  const [customerCounts, setCustomerCounts] = useState<{ orders: number; datasets: number }>({
+    orders: 0,
+    datasets: 0,
+  });
+
+  useEffect(() => {
+    if (user?.roleCode === 'customer') {
+      apiFetch('/orders/my')
+        .then((res) => {
+          const ordersList = res.orders ?? [];
+          const datasetsCount = ordersList.reduce((acc: number, o: any) => acc + (o.exports?.length ?? 0), 0);
+          setCustomerCounts({ orders: ordersList.length, datasets: datasetsCount });
+        })
+        .catch(() => {});
+    }
+  }, [user?.roleCode, pathname]);
 
   const canAccessNav = (item: NavItem) => !item.permission || hasPermission(item.permission);
 
@@ -104,7 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = async () => {
     await logout();
-    router.push('/login');
+    router.push('/');
   };
 
   const handleGlobalSearch = async (val: string) => {
@@ -143,57 +176,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-          {isCustomer ? (
-            <div className="space-y-1">
-              <div className="px-3 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Portal</div>
-              {CUSTOMER_NAV.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${active
-                      ? 'border border-blue-200/70 bg-blue-50/90 font-semibold text-blue-700'
-                      : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
-                      }`}
-                  >
-                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-blue-600' : 'text-zinc-400'}`} />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            NAV_GROUPS.map((group) => {
-              const visibleItems = group.items.filter(canAccessNav);
-              if (visibleItems.length === 0) return null;
-              return (
-                <div key={group.title} className="space-y-1">
-                  <div className="px-3 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                    {group.title}
-                  </div>
-                  {visibleItems.map((item) => {
-                    const Icon = item.icon;
-                    const active = pathname === item.href;
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${active
-                          ? 'border border-blue-200/70 bg-blue-50/90 font-semibold text-blue-700 shadow-sm'
-                          : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
-                          }`}
-                      >
+          {(isCustomer ? CUSTOMER_NAV_GROUPS : NAV_GROUPS).map((group) => {
+            const visibleItems = isCustomer ? group.items : group.items.filter(canAccessNav);
+            if (visibleItems.length === 0) return null;
+            return (
+              <div key={group.title} className="space-y-1">
+                <div className="px-3 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                  {group.title}
+                </div>
+                {visibleItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  const badgeCount = item.badgeKey ? customerCounts[item.badgeKey] : null;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${active
+                        ? 'border border-blue-200/70 bg-blue-50/90 font-semibold text-blue-700 shadow-sm'
+                        : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
+                        }`}
+                    >
+                      <span className="flex items-center gap-2.5">
                         <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-blue-600' : 'text-zinc-400'}`} />
                         <span>{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              );
-            })
-          )}
+                      </span>
+                      {badgeCount !== null && (
+                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-zinc-600">
+                          {badgeCount}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="border-t border-zinc-100 p-3">
@@ -204,7 +222,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="min-w-0 flex-1">
               <div className="truncate text-xs font-semibold text-zinc-900">{user.fullName}</div>
               <div className="truncate text-[10px] font-medium uppercase tracking-wide text-zinc-500">
-                {user.roleCode.replace('_', ' ')}
+                {user.roleCode === 'super_admin' ? 'Platform Admin' : 'Customer'}
               </div>
             </div>
             <button
@@ -285,8 +303,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {mobileOpen && (
           <div className="border-b border-zinc-200 bg-white p-3 lg:hidden">
             <div className="grid grid-cols-2 gap-1.5">
-              {(isCustomer ? CUSTOMER_NAV : NAV_GROUPS.flatMap((g) => g.items))
-                .filter(canAccessNav)
+              {(isCustomer ? CUSTOMER_NAV_GROUPS.flatMap((g) => g.items) : NAV_GROUPS.flatMap((g) => g.items))
+                .filter((item) => isCustomer || canAccessNav(item))
                 .map((item) => {
                   const Icon = item.icon;
                   return (

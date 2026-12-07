@@ -212,7 +212,7 @@ export async function executeStructuredSearch(input: SearchQueryInput, user?: Au
   const page = Math.max(1, input.page ?? 1);
   const limit = Math.min(200, Math.max(1, input.limit ?? 25));
   const unmasked = user ? canViewUnmaskedPii(user) : true;
-  const restrictSharing = input.onlyApprovedForSharing || user?.roleCode === 'sales_crm';
+  const restrictSharing = Boolean(input.onlyApprovedForSharing);
 
   if (input.entity === 'student') {
     const astWhere = compileGroup<Prisma.StudentWhereInput>(input.filterAst, compileStudentLeaf);

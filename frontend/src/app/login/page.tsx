@@ -1,15 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Database, Lock, Mail, UploadCloud, ShieldCheck, Search, PackageCheck, ArrowRight } from 'lucide-react';
+import { Database, Lock, Mail, UploadCloud, ShieldCheck, Search, PackageCheck, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 
 const DEMO_ACCOUNTS = [
-  { label: 'Super Admin', email: 'admin@dataintel.local', pass: 'Admin@12345', desc: 'Full governance & approvals' },
-  { label: 'Data Manager', email: 'datamanager@dataintel.local', pass: 'Manager@12345', desc: 'Imports, cleaning & dedup' },
-  { label: 'Sales / CRM', email: 'sales@dataintel.local', pass: 'Sales@12345', desc: 'Scoping & quotes (masked PII)' },
-  { label: 'Customer Portal', email: 'customer@acmehire.com', pass: 'Customer@12345', desc: 'Isolated dataset downloads' },
+  { label: 'Platform Admin', email: 'admin@dataintel.local', pass: 'Admin@12345', desc: 'Full database, imports, CRM, orders & settings' },
+  { label: 'Customer Portal', email: 'customer@acmehire.com', pass: 'Customer@12345', desc: 'Submit requests & download own datasets' },
 ];
 
 const PILLARS = [
@@ -45,14 +44,19 @@ export default function LoginPage() {
     <div className="grid min-h-screen bg-[#F8FAFC] lg:grid-cols-12">
       {/* Left Crisp Light Hero */}
       <div className="hidden flex-col justify-between border-r border-zinc-200/80 bg-white p-12 lg:col-span-7 lg:flex">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
-            <Database className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-base font-bold tracking-tight text-zinc-900">DataIntel</div>
-            <div className="text-xs font-medium text-zinc-500">Centralized Data Intelligence & Distribution</div>
-          </div>
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+              <Database className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-base font-bold tracking-tight text-zinc-900">DataIntel</div>
+              <div className="text-xs font-medium text-zinc-500">Centralized Data Intelligence &amp; Distribution</div>
+            </div>
+          </Link>
+          <Link href="/" className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
+          </Link>
         </div>
 
         <div className="max-w-xl space-y-6">
@@ -90,6 +94,12 @@ export default function LoginPage() {
       {/* Right Sign-In Card */}
       <div className="flex items-center justify-center p-6 lg:col-span-5">
         <div className="w-full max-w-md rounded-2xl border border-zinc-200/80 bg-white p-8 shadow-sm">
+          <div className="mb-4 flex items-center justify-between lg:hidden">
+            <Link href="/" className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900">
+              <ArrowLeft className="h-3.5 w-3.5" /> Home
+            </Link>
+            <span className="text-xs font-bold text-zinc-900">DataIntel</span>
+          </div>
           <div className="mb-6">
             <h2 className="text-xl font-bold tracking-tight text-zinc-900">Sign in to DataIntel</h2>
             <p className="mt-1 text-xs text-zinc-500">Enter your credentials or select a demo workspace role below.</p>
@@ -163,6 +173,12 @@ export default function LoginPage() {
                   </button>
                 );
               })}
+            </div>
+            <div className="mt-4 text-center text-xs text-zinc-500">
+              New organization looking to purchase datasets?{' '}
+              <Link href="/signup" className="font-semibold text-blue-600 hover:text-blue-700">
+                Sign Up as Customer
+              </Link>
             </div>
           </div>
         </div>

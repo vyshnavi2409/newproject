@@ -14,29 +14,45 @@ ordersRouter.get('/my', requireAuth, requireRoles('customer'), async (req: Authe
     res.status(403).json({ error: 'Customer profile not linked' });
     return;
   }
-  const orders = await withRlsContext(
+  const [orders, customer] = await withRlsContext(
     { roleCode: req.user.roleCode, userId: req.user.id, customerId: req.user.customerId },
     (tx) =>
-      tx.customerOrder.findMany({
-        where: { customerId: req.user!.customerId! },
-        include: {
-          exports: {
-            select: {
-              id: true,
-              datasetUid: true,
-              versionNumber: true,
-              exportFormat: true,
-              approvedFields: true,
-              recordCount: true,
-              sharedAt: true,
-              createdAt: true,
+      Promise.all([
+        tx.customerOrder.findMany({
+          where: { customerId: req.user!.customerId! },
+          include: {
+            exports: {
+              select: {
+                id: true,
+                datasetUid: true,
+                versionNumber: true,
+                exportFormat: true,
+                approvedFields: true,
+                recordCount: true,
+                sharedAt: true,
+                createdAt: true,
+              },
             },
           },
-        },
-        orderBy: { createdAt: 'desc' },
-      })
+          orderBy: { createdAt: 'desc' },
+        }),
+        tx.customer.findUnique({
+          where: { id: req.user!.customerId! },
+          select: {
+            id: true,
+            customerUid: true,
+            organizationName: true,
+            contactPerson: true,
+            email: true,
+            mobileE164: true,
+            customerType: true,
+            accountStatus: true,
+            createdAt: true,
+          },
+        }),
+      ])
   );
-  res.json({ orders });
+  res.json({ orders, customer });
 });
 
 // Customer Portal: Submit own dataset requirement

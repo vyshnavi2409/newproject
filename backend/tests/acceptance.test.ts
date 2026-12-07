@@ -8,8 +8,6 @@ import { hashPassword } from '../src/core/auth';
 const app = createApp();
 
 let adminToken = '';
-let salesToken = '';
-let dmToken = '';
 let customerToken = '';
 let otherCustomerToken = '';
 let csvSourceId = '';
@@ -21,43 +19,22 @@ let tracedStudentId = '';
 
 describe('PRD Acceptance Scenarios & RBAC Security', () => {
   beforeAll(async () => {
-    // Ensure seed roles/users exist
-    const [adminRole, dmRole, salesRole, custRole] = await Promise.all([
+    // Ensure seed roles/users exist (Platform Admin & Customer only)
+    const [adminRole, custRole] = await Promise.all([
       prisma.role.findUnique({ where: { code: 'super_admin' } }),
-      prisma.role.findUnique({ where: { code: 'data_manager' } }),
-      prisma.role.findUnique({ where: { code: 'sales_crm' } }),
       prisma.role.findUnique({ where: { code: 'customer' } }),
     ]);
     expect(adminRole).toBeTruthy();
+    expect(custRole).toBeTruthy();
 
     await prisma.user.upsert({
       where: { email: 'admin@dataintel.local' },
       update: {},
       create: {
         email: 'admin@dataintel.local',
-        fullName: 'Platform Super Admin',
+        fullName: 'Platform Admin',
         passwordHash: hashPassword('Admin@12345'),
         roleId: adminRole!.id,
-      },
-    });
-    await prisma.user.upsert({
-      where: { email: 'datamanager@dataintel.local' },
-      update: {},
-      create: {
-        email: 'datamanager@dataintel.local',
-        fullName: 'Lead Data Manager',
-        passwordHash: hashPassword('Manager@12345'),
-        roleId: dmRole!.id,
-      },
-    });
-    await prisma.user.upsert({
-      where: { email: 'sales@dataintel.local' },
-      update: {},
-      create: {
-        email: 'sales@dataintel.local',
-        fullName: 'Enterprise Sales Lead',
-        passwordHash: hashPassword('Sales@12345'),
-        roleId: salesRole!.id,
       },
     });
 
@@ -118,7 +95,7 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
     csvSourceId = csvSrc!.id;
     whatsappSourceId = waSrc!.id;
 
-    // Login all 4 personas
+    // Login Platform Admin and Customer accounts
     const login = async (email: string, password: string) => {
       const res = await request(app).post('/api/v1/auth/login').send({ email, password });
       expect(res.status).toBe(200);
@@ -126,8 +103,6 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
     };
 
     adminToken = await login('admin@dataintel.local', 'Admin@12345');
-    dmToken = await login('datamanager@dataintel.local', 'Manager@12345');
-    salesToken = await login('sales@dataintel.local', 'Sales@12345');
     customerToken = await login('customer@acmehire.com', 'Customer@12345');
     otherCustomerToken = await login('other@rivalcorp.com', 'Other@12345');
   });
@@ -168,7 +143,7 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
     const t0 = Date.now();
     const uploadRes = await request(app)
       .post('/api/v1/imports/upload')
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .field('sourceId', csvSourceId)
       .field('entityType', 'student')
       .field('fileFormat', 'csv')
@@ -183,7 +158,7 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
     const t1 = Date.now();
     const validateRes = await request(app)
       .post(`/api/v1/imports/batches/${batchId}/validate`)
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({});
     console.log(`[S1] validate: ${Date.now() - t1}ms status=${validateRes.status}`);
 
@@ -244,7 +219,7 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
 
     const upHr = await request(app)
       .post('/api/v1/imports/upload')
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .field('sourceId', csvSourceId)
       .field('entityType', 'hr_contact')
       .field('fileFormat', 'csv')
@@ -253,7 +228,7 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
     expect(upHr.status).toBe(201);
     const valHr = await request(app)
       .post(`/api/v1/imports/batches/${upHr.body.batch.id}/validate`)
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({});
     console.log('[S3] valHr:', valHr.body.batch);
     expect(valHr.status).toBe(200);
@@ -274,13 +249,13 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
 
     const upWa = await request(app)
       .post('/api/v1/imports/upload')
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .field('sourceId', whatsappSourceId)
       .field('entityType', 'hr_contact')
       .field('fileFormat', 'whatsapp')
       .attach('file', Buffer.from(waText, 'utf-8'), 'whatsapp_hr.txt');
     expect(upWa.status).toBe(201);
-    await request(app).post(`/api/v1/imports/batches/${upWa.body.batch.id}/validate`).set('Authorization', `Bearer ${dmToken}`).send({});
+    await request(app).post(`/api/v1/imports/batches/${upWa.body.batch.id}/validate`).set('Authorization', `Bearer ${adminToken}`).send({});
     const comWa = await request(app).post(`/api/v1/imports/batches/${upWa.body.batch.id}/commit`).set('Authorization', `Bearer ${adminToken}`).send({ defaultSharingEligibility: 'approved_all' });
     expect(comWa.status).toBe(200);
 
@@ -318,7 +293,7 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
 
     const fvRes = await request(app)
       .put('/api/v1/verification/fields')
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({
         entityType: 'hr_contact',
         entityId: hrId,
@@ -332,7 +307,7 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
   it('Scenario 6: Custom Dataset Order for 1,000 approved CSE students from Andhra Pradesh + XLSX Export', async () => {
     const orderRes = await request(app)
       .post('/api/v1/orders')
-      .set('Authorization', `Bearer ${salesToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({
         customerId: demoCustomerId,
         requirementTitle: '1,000 Approved CSE Students from Andhra Pradesh',
@@ -354,12 +329,12 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
 
     const scopeRes = await request(app)
       .post(`/api/v1/orders/${orderId}/scope`)
-      .set('Authorization', `Bearer ${salesToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ filterCriteriaJson: filterAst, approvedColumns });
     expect(scopeRes.status).toBe(200);
     expect(scopeRes.body.order.availableCount).toBeGreaterThanOrEqual(1000);
 
-    await request(app).patch(`/api/v1/orders/${orderId}/quote`).set('Authorization', `Bearer ${salesToken}`).send({ quotedAmount: 25000 });
+    await request(app).patch(`/api/v1/orders/${orderId}/quote`).set('Authorization', `Bearer ${adminToken}`).send({ quotedAmount: 25000 });
     await request(app).patch(`/api/v1/orders/${orderId}/payment`).set('Authorization', `Bearer ${adminToken}`).send({ paymentStatus: 'paid' });
     await request(app).post(`/api/v1/orders/${orderId}/approve`).set('Authorization', `Bearer ${adminToken}`).send({});
 
@@ -393,12 +368,16 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
     expect(dataSheet!.rowCount).toBe(1001); // 1 header + 1000 rows
   });
 
-  it('Scenario 7: Data Sharing Control, Customer Isolation (RLS) & Sales PII Masking', async () => {
-    // Customer cannot access master DB
-    const masterAttempt = await request(app)
-      .get('/api/v1/students')
-      .set('Authorization', `Bearer ${customerToken}`);
+  it('Scenario 7: Data Sharing Control & Customer Isolation (RLS)', async () => {
+    // Customer cannot access master DB, imports, or admin user endpoints
+    const [masterAttempt, importAttempt, usersAttempt] = await Promise.all([
+      request(app).get('/api/v1/students').set('Authorization', `Bearer ${customerToken}`),
+      request(app).get('/api/v1/imports/batches').set('Authorization', `Bearer ${customerToken}`),
+      request(app).get('/api/v1/auth/users').set('Authorization', `Bearer ${customerToken}`),
+    ]);
     expect(masterAttempt.status).toBe(403);
+    expect(importAttempt.status).toBe(403);
+    expect(usersAttempt.status).toBe(403);
 
     // Other customer cannot download Acme's dataset export (blocked by RLS + ownership guard)
     const crossCustomerDownload = await request(app)
@@ -412,14 +391,6 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
       .set('Authorization', `Bearer ${otherCustomerToken}`);
     expect(otherOrders.status).toBe(200);
     expect(otherOrders.body.orders.every((o: any) => o.customerId === otherCustomerId)).toBe(true);
-
-    // Sales CRM user sees masked PII in master DB
-    const salesStudents = await request(app)
-      .get('/api/v1/students?limit=5')
-      .set('Authorization', `Bearer ${salesToken}`);
-    expect(salesStudents.status).toBe(200);
-    expect(salesStudents.body.items[0].email).toContain('***@');
-    expect(salesStudents.body.items[0].mobileE164).toContain('****');
   });
 
   it('Scenario 8: Full Data Traceability for exported record', async () => {
@@ -449,7 +420,7 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
 
     const gsRes = await request(app)
       .post('/api/v1/imports/google-sheet')
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ sourceId: csvSourceId, entityType: 'student', csvText: gsheetCsv });
     expect(gsRes.status).toBe(201);
     expect(gsRes.body.batch.fileFormat).toBe('google_sheets');
@@ -457,20 +428,20 @@ describe('PRD Acceptance Scenarios & RBAC Security', () => {
     // 2. Student certification & internship experience
     const certRes = await request(app)
       .post(`/api/v1/students/${tracedStudentId}/certifications`)
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ title: 'AWS Cloud Practitioner', issuingOrg: 'Amazon', issuedYear: 2026 });
     expect(certRes.status).toBe(201);
 
     const expRes = await request(app)
       .post(`/api/v1/students/${tracedStudentId}/experiences`)
-      .set('Authorization', `Bearer ${dmToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ expType: 'internship', title: 'Backend Intern', organization: 'ABC Tech', durationMonths: 3 });
     expect(expRes.status).toBe(201);
 
     // 3. Quality worklist
     const wlRes = await request(app)
       .get('/api/v1/verification/worklist?entityType=student&filter=unverified')
-      .set('Authorization', `Bearer ${dmToken}`);
+      .set('Authorization', `Bearer ${adminToken}`);
     expect(wlRes.status).toBe(200);
 
     // 4. Extensible domain + record

@@ -7,15 +7,25 @@ export interface AuthUser {
   id: string;
   email: string;
   fullName: string;
-  roleCode: 'super_admin' | 'data_manager' | 'sales_crm' | 'customer' | string;
+  roleCode: 'super_admin' | 'customer' | string;
   customerId: string | null;
   permissions: string[];
+}
+
+interface SignupInput {
+  fullName: string;
+  organizationName: string;
+  email: string;
+  mobile?: string;
+  customerType?: 'recruiter' | 'edtech' | 'enterprise' | 'agency';
+  password: string;
 }
 
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
+  signup: (input: SignupInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   hasPermission: (perm: string) => boolean;
@@ -54,6 +64,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return data.user;
   };
 
+  const signup = async (input: SignupInput) => {
+    const data = await apiFetch<{ user: AuthUser; token: string }>('/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    if (typeof window !== 'undefined' && data.token) {
+      localStorage.setItem('dataintel_token', data.token);
+    }
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = async () => {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
@@ -68,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const hasPermission = (perm: string) => Boolean(user?.permissions.includes(perm));
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refresh, hasPermission }}>
+    <AuthContext.Provider value={{ user, loading, login, signup, logout, refresh, hasPermission }}>
       {children}
     </AuthContext.Provider>
   );
