@@ -59,7 +59,7 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">User Management & RBAC Matrix</h1>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">User Management & RBAC Matrix</h1>
           <p className="mt-0.5 text-xs text-zinc-500">
             Two-role access governance: Platform Admins manage all operations and Customers access only their isolated portal.
           </p>
@@ -87,7 +87,7 @@ export default function UsersPage() {
                 <td className="exec-td font-medium text-zinc-900">{u.fullName}</td>
                 <td className="exec-td text-zinc-600">{u.email}</td>
                 <td className="exec-td">
-                  <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
+                  <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2.5 py-0.5 text-[11px] font-medium text-[#5B3DF5]">
                     {u.role?.name}
                   </span>
                 </td>
@@ -100,7 +100,7 @@ export default function UsersPage() {
                   </span>
                 </td>
                 <td className="exec-td">
-                  <button onClick={() => toggleActive(u)} className="font-medium text-blue-600 hover:text-blue-700">
+                  <button onClick={() => toggleActive(u)} className="font-medium text-[#7C5CFC] hover:underline">
                     {u.isActive ? 'Disable' : 'Enable'}
                   </button>
                 </td>

@@ -40,8 +40,8 @@ export default function CompaniesPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900">
-            Company Database <span className="ml-1.5 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600 tabular-nums">{total.toLocaleString()}</span>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
+            Company Database <span className="ml-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 font-sans text-xs font-semibold text-zinc-600 tabular-nums">{total.toLocaleString()}</span>
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">Canonical organizations with configurable categories, multi-city offices & linked HR counts.</p>
         </div>
@@ -78,7 +78,7 @@ export default function CompaniesPage() {
                 <td className="exec-td font-mono text-[11px] text-zinc-500">{c.companyUid}</td>
                 <td className="exec-td">
                   <div className="font-semibold text-zinc-900">{c.name}</div>
-                  <div className="text-[11px] text-blue-600">{c.domain || c.website || '—'}</div>
+                  <div className="text-[11px] text-[#7C5CFC]">{c.domain || c.website || '—'}</div>
                 </td>
                 <td className="exec-td">{c.industry?.name || '—'} • {c.companyType || '—'}</td>
                 <td className="exec-td">

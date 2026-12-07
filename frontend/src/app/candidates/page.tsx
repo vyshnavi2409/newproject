@@ -113,7 +113,7 @@ export default function CandidatesJobsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
             Candidates, Job Openings, Training & Custom Domains
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">
@@ -135,7 +135,7 @@ export default function CandidatesJobsPage() {
             onClick={() => setTab(key)}
             className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${
               tab === key
-                ? 'border-blue-600 text-blue-600'
+                ? 'border-[#7C5CFC] text-[#1B1926]'
                 : 'border-transparent text-zinc-500 hover:text-zinc-900'
             }`}
           >
@@ -221,7 +221,7 @@ export default function CandidatesJobsPage() {
               <div className="mt-1 text-xs text-zinc-500">
                 {p.provider || 'Internal Academy'} • {p.deliveryMode} • {p.durationHours ?? 0}h
               </div>
-              <div className="mt-3 inline-flex items-center rounded-full border border-blue-200/80 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700 tabular-nums">
+              <div className="mt-3 inline-flex items-center rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2.5 py-0.5 text-[11px] font-medium text-[#5B3DF5] tabular-nums">
                 {p._count?.enrollments ?? 0} enrollments
               </div>
             </div>

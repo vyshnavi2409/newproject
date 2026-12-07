@@ -118,7 +118,7 @@ export default function QualityPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Data Quality & Verification Center</h1>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">Data Quality & Verification Center</h1>
           <p className="mt-0.5 text-xs text-zinc-500">
             Verify newly imported (Format Validated) records via automated DNS MX checks, field-level verification, manual review & fuzzy deduplication.
           </p>
@@ -148,7 +148,7 @@ export default function QualityPage() {
             key={k.label}
             type="button"
             onClick={() => k.filter && setWorklistFilter(k.filter)}
-            className="exec-card p-4 text-left transition-all hover:border-blue-300 hover:shadow-md"
+            className="exec-card p-4 text-left transition-all hover:border-violet-300 hover:shadow-md"
           >
             <div className="text-[11px] font-medium text-zinc-500">{k.label}</div>
             <div className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
@@ -162,7 +162,7 @@ export default function QualityPage() {
       <div className="exec-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
-            <Filter className="h-4 w-4 text-blue-600" /> Actionable Verification & Remediation Worklist
+            <Filter className="h-4 w-4 text-[#7C5CFC]" /> Actionable Verification & Remediation Worklist
           </h2>
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <select value={worklistEntity} onChange={(e) => setWorklistEntity(e.target.value as any)} className="exec-input w-auto font-medium">
@@ -183,7 +183,7 @@ export default function QualityPage() {
                 onClick={() => setWorklistFilter(key)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   worklistFilter === key
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'bg-[#1B1926] text-white shadow-sm'
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
                 }`}
               >
@@ -213,10 +213,10 @@ export default function QualityPage() {
                   <td className="exec-td"><VerificationBadge status={item.overallVerificationStatus} /></td>
                   <td className="exec-td">
                     <div className="flex flex-wrap gap-1.5">
-                      <button onClick={() => openFieldModal(item)} className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-100">
+                      <button onClick={() => openFieldModal(item)} className="inline-flex items-center gap-1 rounded-md border border-violet-200 bg-[#FAF8FF] px-2 py-1 text-[11px] font-medium text-[#5B3DF5] hover:bg-violet-100">
                         <ShieldCheck className="h-3 w-3" /> Verify Field
                       </button>
-                      <button onClick={() => verifyRecord(item.id, 'contact_verified', 'approved_all')} className="rounded-md bg-blue-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-blue-700">
+                      <button onClick={() => verifyRecord(item.id, 'contact_verified', 'approved_all')} className="rounded-md bg-[#1B1926] px-2 py-1 text-[11px] font-medium text-white hover:bg-zinc-800">
                         Contact Verified
                       </button>
                       <button onClick={() => verifyRecord(item.id, 'fully_verified', 'approved_all')} className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-emerald-700">
@@ -260,8 +260,8 @@ export default function QualityPage() {
                   {d.matchRule} • {d.similarityScore}% match
                 </span>
                 <div className="flex gap-1.5">
-                  <button onClick={() => resolveDup(d.id, 'merge_a_into_b')} className="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-700">Keep B</button>
-                  <button onClick={() => resolveDup(d.id, 'merge_b_into_a')} className="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-700">Keep A</button>
+                  <button onClick={() => resolveDup(d.id, 'merge_a_into_b')} className="rounded-md bg-[#1B1926] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-zinc-800">Keep B</button>
+                  <button onClick={() => resolveDup(d.id, 'merge_b_into_a')} className="rounded-md bg-[#1B1926] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-zinc-800">Keep A</button>
                   <button onClick={() => resolveDup(d.id, 'not_duplicate')} className="exec-btn-secondary py-1 text-[11px]">Not Duplicate</button>
                 </div>
               </div>

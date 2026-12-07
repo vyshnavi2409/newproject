@@ -42,7 +42,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+        <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
           System Settings, Taxonomies & Extensible Domains
         </h1>
         <p className="mt-0.5 text-xs text-zinc-500">

@@ -80,8 +80,8 @@ export default function HrDatabasePage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900">
-            HR Contacts Database <span className="ml-1.5 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600 tabular-nums">{total.toLocaleString()}</span>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
+            HR Contacts Database <span className="ml-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 font-sans text-xs font-semibold text-zinc-600 tabular-nums">{total.toLocaleString()}</span>
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">Recruitment professionals linked to canonical companies, categories, locations & hiring roles.</p>
         </div>
@@ -133,7 +133,7 @@ export default function HrDatabasePage() {
                 <td className="exec-td">
                   <div className="flex flex-wrap gap-1">
                     {(h.hiringRoles ?? []).map((r: any) => (
-                      <span key={r.roleCategoryId} className="rounded-md border border-blue-200/60 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700">{r.roleCategory?.name}</span>
+                      <span key={r.roleCategoryId} className="rounded-md border border-violet-200/70 bg-[#FAF8FF] px-1.5 py-0.5 text-[10px] font-medium text-[#5B3DF5]">{r.roleCategory?.name}</span>
                     ))}
                   </div>
                 </td>
@@ -141,7 +141,7 @@ export default function HrDatabasePage() {
                 <td className="exec-td">
                   <div className="flex items-center gap-2.5">
                     <button onClick={() => setVerifyTarget(h)} className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline"><ShieldCheck className="h-3.5 w-3.5" /> Verify Field</button>
-                    <button onClick={() => setTraceId(h.id)} className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"><History className="h-3.5 w-3.5" /> Trace</button>
+                    <button onClick={() => setTraceId(h.id)} className="inline-flex items-center gap-1 font-medium text-[#7C5CFC] hover:underline"><History className="h-3.5 w-3.5" /> Trace</button>
                   </div>
                 </td>
               </tr>

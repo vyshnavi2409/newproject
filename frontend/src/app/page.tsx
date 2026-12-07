@@ -57,7 +57,7 @@ export default function DashboardPage() {
       val: metrics?.totalStudents ?? 0,
       sub: `${metrics?.totalColleges ?? 0} linked colleges`,
       icon: GraduationCap,
-      accent: 'text-blue-600 bg-blue-50 border-blue-100',
+      accent: 'text-[#7C5CFC] bg-[#FAF8FF] border-violet-200/80',
       href: '/students',
     },
     {
@@ -105,7 +105,9 @@ export default function DashboardPage() {
       {/* Header Row */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Data Ecosystem Overview</h1>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
+            Data Ecosystem Overview
+          </h1>
           <p className="mt-0.5 text-xs text-zinc-500">
             Real-time health across unified databases, verification pipelines, and customer dataset orders.
           </p>
@@ -125,7 +127,7 @@ export default function DashboardPage() {
         {heroCards.map((c) => {
           const Icon = c.icon;
           return (
-            <Link key={c.label} href={c.href} className="exec-card group p-5 transition hover:border-blue-300">
+            <Link key={c.label} href={c.href} className="exec-card group p-5 transition hover:border-violet-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">{c.label}</span>
                 <div className={`rounded-lg border p-2 ${c.accent}`}>
@@ -133,10 +135,10 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className="mt-3 flex items-baseline justify-between">
-                <span className="tabular-nums text-2xl font-bold tracking-tight text-zinc-900">
+                <span className="tabular-nums text-2xl font-semibold tracking-tight text-zinc-900">
                   {c.val.toLocaleString()}
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-zinc-300 transition group-hover:text-blue-600" />
+                <ArrowUpRight className="h-4 w-4 text-zinc-300 transition group-hover:text-[#7C5CFC]" />
               </div>
               <div className="mt-1 text-[11px] text-zinc-500">{c.sub}</div>
             </Link>
@@ -190,7 +192,7 @@ export default function DashboardPage() {
                 <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={{ borderRadius: '10px', border: '1px solid #e4e4e7', fontSize: '12px' }} />
-                <Bar dataKey="count" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="#7C5CFC" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -199,8 +201,8 @@ export default function DashboardPage() {
         <div className="exec-card flex flex-col justify-between p-5 lg:col-span-5 space-y-5">
           <div>
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-zinc-900">Data Quality & Verification Health</h2>
-              <Link href="/quality" className="text-xs font-semibold text-blue-600 hover:underline">Open Center →</Link>
+              <h2 className="text-sm font-semibold text-zinc-900">Data Quality & Verification Health</h2>
+              <Link href="/quality" className="text-xs font-semibold text-[#7C5CFC] hover:underline">Open Center →</Link>
             </div>
             <p className="mt-0.5 text-[11px] text-zinc-500">
               Records awaiting contact/source verification vs. verified shareable pool.
@@ -227,7 +229,7 @@ export default function DashboardPage() {
                 { step: '3. Search', desc: 'Natural language & AST', href: '/search' },
                 { step: '4. Export', desc: 'Approve & deliver orders', href: '/orders' },
               ].map((w) => (
-                <Link key={w.step} href={w.href} className="rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-2.5 transition hover:border-blue-300 hover:bg-blue-50/40">
+                <Link key={w.step} href={w.href} className="rounded-lg border border-zinc-200/80 bg-[#FAF9FE] p-2.5 transition hover:border-violet-300 hover:bg-[#FAF8FF]">
                   <div className="font-semibold text-zinc-900">{w.step}</div>
                   <div className="text-[11px] text-zinc-500">{w.desc}</div>
                 </Link>

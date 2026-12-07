@@ -38,8 +38,8 @@ export default function CollegesPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900">
-            College Database <span className="ml-1.5 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600 tabular-nums">{total.toLocaleString()}</span>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
+            College Database <span className="ml-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 font-sans text-xs font-semibold text-zinc-600 tabular-nums">{total.toLocaleString()}</span>
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">Single canonical record per institution—thousands of students link here without repeating college metadata.</p>
         </div>
@@ -75,7 +75,7 @@ export default function CollegesPage() {
                 <td className="exec-td font-semibold text-zinc-900">{col.name}</td>
                 <td className="exec-td">{[col.location?.city, col.location?.district].filter(Boolean).join(' / ') || '—'}</td>
                 <td className="exec-td">{col.location?.state || '—'}</td>
-                <td className="exec-td font-semibold tabular-nums text-blue-600">{(col._count?.students ?? 0).toLocaleString()}</td>
+                <td className="exec-td font-semibold tabular-nums text-[#7C5CFC]">{(col._count?.students ?? 0).toLocaleString()}</td>
                 <td className="exec-td"><VerificationBadge status={col.overallVerificationStatus} /></td>
               </tr>
             ))}

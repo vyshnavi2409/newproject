@@ -120,8 +120,8 @@ export default function StudentsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-900">
-            Student Database <span className="ml-1.5 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600 tabular-nums">{total.toLocaleString()}</span>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
+            Student Database <span className="ml-1.5 rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 font-sans text-xs font-semibold text-zinc-600 tabular-nums">{total.toLocaleString()}</span>
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">Normalized student profiles linked to colleges, locations, branches, certifications & internships.</p>
         </div>
@@ -163,9 +163,9 @@ export default function StudentsPage() {
       </div>
 
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2.5 text-xs">
-          <span className="flex items-center gap-2 font-semibold text-blue-900">
-            <CheckSquare className="h-4 w-4 text-blue-600" /> {selectedIds.length} students selected
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200/80 bg-[#FAF8FF] px-4 py-2.5 text-xs">
+          <span className="flex items-center gap-2 font-semibold text-[#1B1926]">
+            <CheckSquare className="h-4 w-4 text-[#7C5CFC]" /> {selectedIds.length} students selected
           </span>
           <div className="flex gap-2">
             <button onClick={() => bulkApproveSharing('approved_all', 'fully_verified')} className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700">Mark Verified & Shareable</button>
@@ -223,10 +223,10 @@ export default function StudentsPage() {
                 {visibleCols.includes('sharing') && <td className="exec-td"><VerificationBadge status={s.sharingEligibility} /></td>}
                 <td className="exec-td">
                   <div className="flex items-center gap-2.5">
-                    <button onClick={() => openDetail(s.id)} className="inline-flex items-center gap-1 font-medium text-zinc-600 hover:text-blue-600">
+                    <button onClick={() => openDetail(s.id)} className="inline-flex items-center gap-1 font-medium text-zinc-600 hover:text-[#7C5CFC]">
                       <Eye className="h-3.5 w-3.5" /> Profile
                     </button>
-                    <button onClick={() => setTraceId(s.id)} className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline">
+                    <button onClick={() => setTraceId(s.id)} className="inline-flex items-center gap-1 font-medium text-[#7C5CFC] hover:underline">
                       <History className="h-3.5 w-3.5" /> Trace
                     </button>
                   </div>

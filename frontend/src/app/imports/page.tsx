@@ -190,7 +190,7 @@ export default function ImportsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">10-Step Staging Import Management</h1>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">10-Step Staging Import Management</h1>
           <p className="mt-0.5 text-xs text-zinc-500">
             Excel (.xlsx), CSV, Google Sheets, WhatsApp exports & JSON APIs pass through mapping, validation, duplicate scan & preview before commit.
           </p>
@@ -206,7 +206,7 @@ export default function ImportsPage() {
       </div>
 
       {msg && (
-        <div className="rounded-lg border border-blue-200/80 bg-blue-50 px-4 py-2.5 text-xs font-medium text-blue-900">
+        <div className="rounded-lg border border-violet-200/80 bg-[#FAF8FF] px-4 py-2.5 text-xs font-medium text-[#1B1926]">
           {msg}
         </div>
       )}
@@ -218,7 +218,7 @@ export default function ImportsPage() {
             type="button"
             onClick={() => setImportMode('file')}
             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-              importMode === 'file' ? 'bg-blue-600 text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
+              importMode === 'file' ? 'bg-[#1B1926] text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
             }`}
           >
             File Upload (.xlsx / .csv / WhatsApp .txt)
@@ -227,7 +227,7 @@ export default function ImportsPage() {
             type="button"
             onClick={() => setImportMode('gsheet')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-              importMode === 'gsheet' ? 'bg-blue-600 text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
+              importMode === 'gsheet' ? 'bg-[#1B1926] text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
             }`}
           >
             <Link2 className="h-3.5 w-3.5" /> Google Sheets Export URL
@@ -236,7 +236,7 @@ export default function ImportsPage() {
             type="button"
             onClick={() => setImportMode('manual')}
             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-              importMode === 'manual' ? 'bg-blue-600 text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
+              importMode === 'manual' ? 'bg-[#1B1926] text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
             }`}
           >
             API / Manual JSON Batch
@@ -325,7 +325,7 @@ export default function ImportsPage() {
 
       {/* Step 8-10: Staging Preview */}
       {activeBatch && (
-        <div className="exec-card space-y-4 border-blue-200/80 p-5">
+        <div className="exec-card space-y-4 border-t-2 border-t-[#7C5CFC] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-zinc-900">
@@ -336,14 +336,14 @@ export default function ImportsPage() {
                 <span className="text-emerald-700">Valid New: <b>{activeBatch.validRows}</b></span>
                 <span className="text-amber-700">Duplicates: <b>{activeBatch.duplicateRows}</b></span>
                 <span className="text-rose-700">Errors: <b>{activeBatch.errorRows}</b></span>
-                <span className="text-blue-700">Imported: <b>{activeBatch.importedRows}</b></span>
+                <span className="text-[#5B3DF5]">Imported: <b>{activeBatch.importedRows}</b></span>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button onClick={() => setShowMapper(!showMapper)} className="exec-btn-secondary">
                 {showMapper ? 'Hide Mapper' : 'Edit Column Mapping'}
               </button>
-              <button onClick={handleValidate} disabled={busy} className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100">
+              <button onClick={handleValidate} disabled={busy} className="rounded-lg border border-violet-200 bg-[#FAF8FF] px-3 py-1.5 text-xs font-medium text-[#5B3DF5] hover:bg-violet-100">
                 Re-Validate
               </button>
               <select
@@ -408,7 +408,7 @@ export default function ImportsPage() {
                           <option value="fix_required">Fix Required</option>
                           <option value="rejected">Reject</option>
                         </select>
-                        <button onClick={() => openInlineEdit(r)} className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-700">
+                        <button onClick={() => openInlineEdit(r)} className="inline-flex items-center gap-1 font-medium text-[#7C5CFC] hover:underline">
                           <Edit3 className="h-3.5 w-3.5" /> Fix
                         </button>
                       </div>
@@ -424,7 +424,7 @@ export default function ImportsPage() {
       {/* Batch History */}
       <div className="exec-card p-5">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-900">
-          <FileSpreadsheet className="h-4 w-4 text-blue-600" /> Recent Import Batches
+          <FileSpreadsheet className="h-4 w-4 text-[#7C5CFC]" /> Recent Import Batches
         </h2>
         <div className="exec-table-wrap">
           <table className="min-w-full divide-y divide-zinc-200/80 text-xs">
@@ -451,7 +451,7 @@ export default function ImportsPage() {
                     </span>
                   </td>
                   <td className="exec-td">
-                    <button onClick={() => loadBatchRows(b.id)} className="font-medium text-blue-600 hover:text-blue-700">
+                    <button onClick={() => loadBatchRows(b.id)} className="font-medium text-[#7C5CFC] hover:underline">
                       Open Preview
                     </button>
                   </td>

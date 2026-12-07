@@ -92,7 +92,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
             {tab === 'overview' && 'Customer Workspace Overview'}
             {tab === 'orders' && 'My Orders'}
             {tab === 'datasets' && 'My Datasets'}
@@ -123,45 +123,45 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
       {tab === 'overview' && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-blue-300">
+            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-violet-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">Total Orders</span>
-                <ReceiptText className="h-4 w-4 text-blue-600" />
+                <ReceiptText className="h-4 w-4 text-[#7C5CFC]" />
               </div>
-              <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 {orders.length}
               </div>
               <div className="mt-1 text-[11px] text-zinc-500">All organization orders</div>
             </Link>
 
-            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-blue-300">
+            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-violet-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">In Progress / Pending</span>
                 <Clock className="h-4 w-4 text-amber-600" />
               </div>
-              <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 {pendingCount}
               </div>
               <div className="mt-1 text-[11px] text-zinc-500">Awaiting scoping or approval</div>
             </Link>
 
-            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-blue-300">
+            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-violet-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">Fulfilled Orders</span>
                 <PackageCheck className="h-4 w-4 text-emerald-600" />
               </div>
-              <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 {fulfilledCount}
               </div>
               <div className="mt-1 text-[11px] text-emerald-700">Ready for download</div>
             </Link>
 
-            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-blue-300">
+            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-violet-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">Available Datasets</span>
-                <FileSpreadsheet className="h-4 w-4 text-blue-600" />
+                <FileSpreadsheet className="h-4 w-4 text-[#7C5CFC]" />
               </div>
-              <div className="mt-2 text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 {allDatasets.length}
               </div>
               <div className="mt-1 text-[11px] text-zinc-500">Authorized XLSX / CSV files</div>
@@ -171,17 +171,17 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
           <div className="exec-card p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-900">Recent Orders &amp; Deliverables</h2>
-              <Link href="/portal/orders" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700">
+              <Link href="/portal/orders" className="inline-flex items-center gap-1 text-xs font-medium text-[#7C5CFC] hover:underline">
                 View all orders <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
             <div className="space-y-3">
               {orders.slice(0, 3).map((o) => (
-                <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-4">
+                <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200/80 bg-[#FAF9FE] p-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs text-zinc-500">{o.orderUid}</span>
-                      <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-[10px] font-medium uppercase text-blue-700">
+                      <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2 py-0.5 text-[10px] font-medium uppercase text-[#5B3DF5]">
                         {o.orderStatus}
                       </span>
                       <span className="rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] uppercase text-zinc-600">
@@ -224,7 +224,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs text-zinc-500">{o.orderUid}</span>
-                    <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-[11px] font-medium uppercase text-blue-700">
+                    <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2 py-0.5 text-[11px] font-medium uppercase text-[#5B3DF5]">
                       {o.orderStatus}
                     </span>
                     <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] uppercase text-zinc-600">
@@ -281,7 +281,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
             <tbody className="divide-y divide-zinc-100 bg-white">
               {allDatasets.map((ds) => (
                 <tr key={ds.id} className="hover:bg-zinc-50/70">
-                  <td className="exec-td font-mono text-[11px] font-medium text-blue-700">
+                  <td className="exec-td font-mono text-[11px] font-medium text-[#5B3DF5]">
                     {ds.datasetUid} (v{ds.versionNumber})
                   </td>
                   <td className="exec-td">
@@ -387,7 +387,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
         <div className="grid gap-5 md:grid-cols-2">
           <div className="exec-card space-y-4 p-6">
             <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
-              <div className="rounded-lg border border-blue-100 bg-blue-50 p-2 text-blue-600">
+              <div className="rounded-lg border border-violet-100 bg-[#FAF8FF] p-2 text-[#7C5CFC]">
                 <Building2 className="h-5 w-5" />
               </div>
               <div>

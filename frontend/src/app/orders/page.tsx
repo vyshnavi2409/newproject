@@ -120,7 +120,7 @@ export default function OrdersAndExportsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">
             Order Management & Controlled Dataset Exports
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">
@@ -161,7 +161,7 @@ export default function OrdersAndExportsPage() {
                     <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] font-medium uppercase text-zinc-600">
                       {o.paymentStatus}
                     </span>
-                    <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-[10px] font-medium uppercase text-blue-700">
+                    <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2 py-0.5 text-[10px] font-medium uppercase text-[#5B3DF5]">
                       {o.orderStatus}
                     </span>
                   </div>
@@ -177,7 +177,7 @@ export default function OrdersAndExportsPage() {
                       </button>
                     )}
                     {(o.orderStatus === 'approved' || o.orderStatus === 'fulfilled') && (
-                      <button onClick={() => openExportDialog(o)} className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-700">
+                      <button onClick={() => openExportDialog(o)} className="inline-flex items-center gap-1 rounded-md bg-[#1B1926] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-zinc-800">
                         <FileSpreadsheet className="h-3 w-3" /> Configure & Export
                       </button>
                     )}
@@ -209,12 +209,12 @@ export default function OrdersAndExportsPage() {
             <tbody className="divide-y divide-zinc-100 bg-white">
               {exportsList.map((ex) => (
                 <tr key={ex.id} className="hover:bg-zinc-50/70">
-                  <td className="exec-td font-mono text-[11px] font-medium text-blue-700">{ex.datasetUid} (v{ex.versionNumber})</td>
+                  <td className="exec-td font-mono text-[11px] font-medium text-[#5B3DF5]">{ex.datasetUid} (v{ex.versionNumber})</td>
                   <td className="exec-td text-zinc-700">{ex.order?.orderUid} • {ex.order?.customer?.organizationName}</td>
                   <td className="exec-td font-semibold tabular-nums text-zinc-900">{ex.recordCount.toLocaleString()}</td>
                   <td className="exec-td text-[11px] text-zinc-500">{(ex.approvedFields ?? []).join(', ')}</td>
                   <td className="exec-td">
-                    <a href={getDownloadUrl(`/exports/${ex.id}/download`)} className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-700">
+                    <a href={getDownloadUrl(`/exports/${ex.id}/download`)} className="inline-flex items-center gap-1 font-medium text-[#7C5CFC] hover:underline">
                       <Download className="h-3.5 w-3.5" /> {ex.exportFormat.toUpperCase()}
                     </a>
                   </td>

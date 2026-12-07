@@ -36,7 +36,7 @@ export default function CustomersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Customer CRM & Accounts</h1>
+          <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">Customer CRM & Accounts</h1>
           <p className="mt-0.5 text-xs text-zinc-500">
             Organizations purchasing customized, verified datasets with full order & purchase history.
           </p>
@@ -68,14 +68,14 @@ export default function CustomersPage() {
                 <td className="exec-td text-zinc-600">{c.contactPerson}</td>
                 <td className="exec-td text-zinc-600">{c.email} • {c.mobileE164 || '—'}</td>
                 <td className="exec-td capitalize text-zinc-600">{c.customerType}</td>
-                <td className="exec-td font-semibold text-blue-600 tabular-nums">{c._count?.orders ?? 0}</td>
+                <td className="exec-td font-semibold text-[#7C5CFC] tabular-nums">{c._count?.orders ?? 0}</td>
                 <td className="exec-td">
                   <span className="rounded-full border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium uppercase text-emerald-700">
                     {c.accountStatus}
                   </span>
                 </td>
                 <td className="exec-td">
-                  <button onClick={() => openDetail(c.id)} className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-700">
+                  <button onClick={() => openDetail(c.id)} className="inline-flex items-center gap-1 font-medium text-[#7C5CFC] hover:underline">
                     <Eye className="h-3.5 w-3.5" /> View Orders
                   </button>
                 </td>
@@ -105,7 +105,7 @@ export default function CustomersPage() {
                 <div key={o.id} className="space-y-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-3.5 text-xs">
                   <div className="flex items-center justify-between font-medium text-zinc-900">
                     <span>{o.orderUid} — {o.requirementTitle}</span>
-                    <span className="rounded-full border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-[10px] font-medium uppercase text-blue-700">
+                    <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2 py-0.5 text-[10px] font-medium uppercase text-[#5B3DF5]">
                       {o.orderStatus}
                     </span>
                   </div>

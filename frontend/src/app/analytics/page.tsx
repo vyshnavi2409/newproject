@@ -7,7 +7,7 @@ import {
 } from 'recharts';
 import { apiFetch } from '@/lib/api';
 
-const COLORS = ['#2563eb', '#0284c7', '#059669', '#d97706', '#7c3aed', '#e11d48'];
+const COLORS = ['#7C5CFC', '#1B1926', '#059669', '#d97706', '#0284c7', '#e11d48'];
 
 function ChartCard({ title, data, color }: { title: string; data: any[]; color: string }) {
   return (
@@ -48,7 +48,7 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900">Reports, Analytics & Audit Logs</h1>
+        <h1 className="font-editorial text-2xl font-normal tracking-tight text-zinc-900 sm:text-3xl">Reports, Analytics & Audit Logs</h1>
         <p className="mt-0.5 text-xs text-zinc-500">
           Complete Student, HR, Company & Business distribution intelligence powered by Recharts.
         </p>
@@ -66,7 +66,7 @@ export default function AnalyticsPage() {
             key={k}
             onClick={() => setTab(k as any)}
             className={`border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${
-              tab === k ? 'border-blue-600 text-blue-600' : 'border-transparent text-zinc-500 hover:text-zinc-900'
+              tab === k ? 'border-[#7C5CFC] text-[#1B1926]' : 'border-transparent text-zinc-500 hover:text-zinc-900'
             }`}
           >
             {label}
@@ -76,9 +76,9 @@ export default function AnalyticsPage() {
 
       {reports && tab === 'student' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <ChartCard title="Students by State" data={reports.studentAnalytics?.byState ?? []} color="#2563eb" />
-          <ChartCard title="Students by District" data={reports.studentAnalytics?.byDistrict ?? []} color="#0284c7" />
-          <ChartCard title="Students by College" data={reports.studentAnalytics?.byCollege ?? []} color="#7c3aed" />
+          <ChartCard title="Students by State" data={reports.studentAnalytics?.byState ?? []} color="#7C5CFC" />
+          <ChartCard title="Students by District" data={reports.studentAnalytics?.byDistrict ?? []} color="#1B1926" />
+          <ChartCard title="Students by College" data={reports.studentAnalytics?.byCollege ?? []} color="#5B3DF5" />
           <ChartCard title="Students by Branch" data={reports.studentAnalytics?.byBranch ?? []} color="#059669" />
           <ChartCard title="Students by Academic Year" data={reports.studentAnalytics?.byYear ?? []} color="#d97706" />
           <ChartCard title="Students by Graduation Year & Skill" data={reports.studentAnalytics?.bySkill ?? []} color="#e11d48" />
@@ -88,16 +88,16 @@ export default function AnalyticsPage() {
       {reports && tab === 'hr' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <ChartCard title="HR Contacts by City" data={reports.hrAnalytics?.byCity ?? []} color="#059669" />
-          <ChartCard title="HR Contacts by Company" data={reports.hrAnalytics?.byCompany ?? []} color="#2563eb" />
-          <ChartCard title="HR Contacts by Industry" data={reports.hrAnalytics?.byIndustry ?? []} color="#0284c7" />
-          <ChartCard title="HR Contacts by Company Category" data={reports.hrAnalytics?.byCompanyCategory ?? []} color="#7c3aed" />
+          <ChartCard title="HR Contacts by Company" data={reports.hrAnalytics?.byCompany ?? []} color="#7C5CFC" />
+          <ChartCard title="HR Contacts by Industry" data={reports.hrAnalytics?.byIndustry ?? []} color="#1B1926" />
+          <ChartCard title="HR Contacts by Company Category" data={reports.hrAnalytics?.byCompanyCategory ?? []} color="#5B3DF5" />
         </div>
       )}
 
       {reports && tab === 'company' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <ChartCard title="Companies by Industry" data={reports.companyAnalytics?.byIndustry ?? []} color="#2563eb" />
-          <ChartCard title="Companies by City" data={reports.companyAnalytics?.byCity ?? []} color="#0284c7" />
+          <ChartCard title="Companies by Industry" data={reports.companyAnalytics?.byIndustry ?? []} color="#7C5CFC" />
+          <ChartCard title="Companies by City" data={reports.companyAnalytics?.byCity ?? []} color="#1B1926" />
           <div className="exec-card p-5">
             <h2 className="mb-3 text-sm font-semibold text-zinc-900">MNC vs Startup vs Product-Based</h2>
             <div className="h-60">
@@ -127,7 +127,7 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="exec-card p-5">
               <div className="text-xs font-medium text-zinc-500">Avg Order Fulfilment Time</div>
-              <div className="mt-1.5 text-2xl font-semibold tracking-tight text-blue-600 tabular-nums">
+              <div className="mt-1.5 text-2xl font-semibold tracking-tight text-[#7C5CFC] tabular-nums">
                 {reports.businessAnalytics?.avgOrderFulfilmentHours ?? 0} hrs
               </div>
             </div>
@@ -188,7 +188,7 @@ export default function AnalyticsPage() {
                   <tr key={log.id} className="hover:bg-zinc-50/70">
                     <td className="exec-td tabular-nums text-zinc-500">{new Date(log.createdAt).toLocaleString()}</td>
                     <td className="exec-td text-zinc-800">{log.actor?.fullName || 'System'}</td>
-                    <td className="exec-td font-mono text-[11px] font-medium text-blue-700">{log.action}</td>
+                    <td className="exec-td font-mono text-[11px] font-medium text-[#5B3DF5]">{log.action}</td>
                     <td className="exec-td text-zinc-600">{log.resourceType}</td>
                   </tr>
                 ))}
