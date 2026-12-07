@@ -91,7 +91,7 @@ export default function LoginPage() {
             href="/"
             className="inline-flex items-center gap-1 rounded-xl border border-zinc-200/80 bg-white/90 px-3.5 py-2 text-xs font-medium text-zinc-600 backdrop-blur-sm transition hover:bg-white hover:text-zinc-900"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Home
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
           </Link>
           <Link
             href="/signup"

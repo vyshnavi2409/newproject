@@ -138,10 +138,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const handleLogout = async () => {
     await logout();
     if (typeof window !== 'undefined') {
-      window.location.assign('/');
+      window.location.assign('/login');
       return;
     }
-    router.replace('/');
+    router.replace('/login');
   };
 
   const handleGlobalSearch = async (val: string) => {
