@@ -50,8 +50,8 @@ export default function SignupPage() {
     <div className="relative flex min-h-screen flex-col bg-white text-zinc-900">
       <ScenicHorizonBackdrop />
 
-      {/* Minimal Top Bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
+      {/* Full-width Top Bar so actions sit in the top-right corner */}
+      <header className="relative z-10 flex w-full items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B1926] text-white shadow-sm">
             <Database className="h-4 w-4" />
@@ -66,7 +66,7 @@ export default function SignupPage() {
             href="/"
             className="inline-flex items-center gap-1 rounded-xl border border-zinc-200/80 bg-white/90 px-3.5 py-2 text-xs font-medium text-zinc-600 backdrop-blur-sm transition hover:bg-white hover:text-zinc-900"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Home
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Home
           </Link>
           <Link
             href="/login"

@@ -75,8 +75,8 @@ export default function LoginPage() {
     <div className="relative flex min-h-screen flex-col bg-white text-zinc-900">
       <ScenicHorizonBackdrop />
 
-      {/* Minimal Top Bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
+      {/* Full-width Top Bar so actions sit in the top-right corner */}
+      <header className="relative z-10 flex w-full items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B1926] text-white shadow-sm">
             <Database className="h-4 w-4" />
