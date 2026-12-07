@@ -43,11 +43,11 @@ export default function DashboardPage() {
     ]);
   }, [user, loading, router]);
 
-  if (!loading && !user) {
+  if (!user) {
     return <LandingPage />;
   }
 
-  if (!user || user.roleCode === 'customer') return null;
+  if (user.roleCode === 'customer') return null;
 
   const totalPool = (metrics?.verifiedRecords ?? 0) + (metrics?.pendingVerification ?? 0);
   const verifiedPct = totalPool > 0 ? Math.round(((metrics?.verifiedRecords ?? 0) / totalPool) * 100) : 0;

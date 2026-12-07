@@ -33,7 +33,7 @@ const HIGHLIGHTS = [
 ];
 
 const OAUTH_MESSAGES: Record<string, string> = {
-  google_not_configured: 'Google OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend .env.',
+  google_not_configured: 'Google Sign-In is unavailable on this server. Please use email and password.',
   invalid_state: 'Google sign-in session expired. Please try again.',
   token_exchange_failed: 'Could not verify Google token. Check your OAuth redirect URI settings.',
   unverified_google_email: 'Your Google account email must be verified to sign in.',

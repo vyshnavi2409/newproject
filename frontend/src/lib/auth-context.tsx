@@ -38,12 +38,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refresh = async () => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
     try {
-      const data = await apiFetch<{ user: AuthUser }>('/auth/me');
+      const data = await apiFetch<{ user: AuthUser }>('/auth/me', {
+        signal: controller?.signal,
+      });
       setUser(data.user);
     } catch {
       setUser(null);
     } finally {
+      if (timer) clearTimeout(timer);
       setLoading(false);
     }
   };

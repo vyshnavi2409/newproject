@@ -4,32 +4,28 @@ import React, { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 
 export function GoogleAuthButton({ label = 'Continue with Google' }: { label?: string }) {
-  const [status, setStatus] = useState<{ enabled: boolean; redirectFlowEnabled: boolean } | null>(null);
-  const [showConfigTip, setShowConfigTip] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
+  // Pre-warm backend on page load (helps wake free-tier instances before click)
   useEffect(() => {
-    apiFetch<{ enabled: boolean; redirectFlowEnabled: boolean }>('/auth/google/status')
-      .then(setStatus)
-      .catch(() => setStatus({ enabled: false, redirectFlowEnabled: false }));
+    apiFetch('/health').catch(() => {});
   }, []);
 
   const handleClick = () => {
-    if (status?.redirectFlowEnabled) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('dataintel_token');
-      }
-      window.location.href = '/api/v1/auth/google/start';
-      return;
+    setRedirecting(true);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('dataintel_token');
     }
-    setShowConfigTip((prev) => !prev);
+    window.location.href = '/api/v1/auth/google/start';
   };
 
   return (
-    <div className="space-y-2.5">
+    <div>
       <button
         type="button"
         onClick={handleClick}
-        className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-200/90 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50"
+        disabled={redirecting}
+        className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-200/90 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-800 shadow-sm transition hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-60"
       >
         <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -49,17 +45,8 @@ export function GoogleAuthButton({ label = 'Continue with Google' }: { label?: s
             d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1C6.23 6.88 8.88 4.77 12 4.77Z"
           />
         </svg>
-        <span>{label}</span>
+        <span>{redirecting ? 'Connecting to Google...' : label}</span>
       </button>
-
-      {showConfigTip && (
-        <div className="rounded-xl border border-amber-200/80 bg-amber-50/90 p-3 text-[11px] leading-relaxed text-amber-900">
-          <div className="font-semibold text-zinc-900">Google Sign-In Unavailable</div>
-          <p className="mt-1">
-            Google authentication is temporarily unavailable. Please sign in or create your account using your email and password below.
-          </p>
-        </div>
-      )}
     </div>
   );
 }

@@ -120,8 +120,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [user?.roleCode, pathname]);
 
   const canAccessNav = (item: NavItem) => !item.permission || hasPermission(item.permission);
+  const isPublicRoute = pathname === '/' || pathname === '/login' || pathname === '/signup';
 
-  if (loading) {
+  if (loading && !isPublicRoute) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-sm text-zinc-500">
         Loading DataIntel Platform...
