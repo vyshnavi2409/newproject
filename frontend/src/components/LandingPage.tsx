@@ -250,9 +250,8 @@ export function LandingPage() {
                   key={pillar.id}
                   type="button"
                   onClick={() => setActivePillar(pillar.id as any)}
-                  className={`block w-full p-7 text-left transition ${
-                    active ? 'bg-[#FAF8FF]' : 'bg-white hover:bg-zinc-50/70'
-                  }`}
+                  className={`block w-full p-7 text-left transition ${active ? 'bg-[#FAF8FF]' : 'bg-white hover:bg-zinc-50/70'
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-zinc-900">{pillar.title}</span>
