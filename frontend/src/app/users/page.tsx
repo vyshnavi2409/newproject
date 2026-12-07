@@ -87,7 +87,7 @@ export default function UsersPage() {
                 <td className="exec-td font-medium text-zinc-900">{u.fullName}</td>
                 <td className="exec-td text-zinc-600">{u.email}</td>
                 <td className="exec-td">
-                  <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2.5 py-0.5 text-[11px] font-medium text-[#5B3DF5]">
+                  <span className="rounded-full border border-sky-200/80 bg-[#F0F9FF] px-2.5 py-0.5 text-[11px] font-medium text-[#0369A1]">
                     {u.role?.name}
                   </span>
                 </td>
@@ -100,7 +100,7 @@ export default function UsersPage() {
                   </span>
                 </td>
                 <td className="exec-td">
-                  <button onClick={() => toggleActive(u)} className="font-medium text-[#7C5CFC] hover:underline">
+                  <button onClick={() => toggleActive(u)} className="font-medium text-[#0284C7] hover:underline">
                     {u.isActive ? 'Disable' : 'Enable'}
                   </button>
                 </td>

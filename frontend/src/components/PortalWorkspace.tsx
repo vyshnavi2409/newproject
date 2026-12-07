@@ -127,10 +127,10 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
       {tab === 'overview' && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-violet-300">
+            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-sky-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">Total Orders</span>
-                <ReceiptText className="h-4 w-4 text-[#7C5CFC]" />
+                <ReceiptText className="h-4 w-4 text-[#0284C7]" />
               </div>
               <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 {orders.length}
@@ -138,7 +138,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
               <div className="mt-1 text-[11px] text-zinc-500">All organization orders</div>
             </Link>
 
-            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-violet-300">
+            <Link href="/portal/orders" className="exec-card p-5 transition hover:border-sky-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">In Progress / Pending</span>
                 <Clock className="h-4 w-4 text-amber-600" />
@@ -149,7 +149,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
               <div className="mt-1 text-[11px] text-zinc-500">Awaiting scoping or approval</div>
             </Link>
 
-            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-violet-300">
+            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-sky-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">Fulfilled Orders</span>
                 <PackageCheck className="h-4 w-4 text-emerald-600" />
@@ -160,10 +160,10 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
               <div className="mt-1 text-[11px] text-emerald-700">Ready for download</div>
             </Link>
 
-            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-violet-300">
+            <Link href="/portal/datasets" className="exec-card p-5 transition hover:border-sky-300">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-zinc-500">Available Datasets</span>
-                <FileSpreadsheet className="h-4 w-4 text-[#7C5CFC]" />
+                <FileSpreadsheet className="h-4 w-4 text-[#0284C7]" />
               </div>
               <div className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 {allDatasets.length}
@@ -175,17 +175,17 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
           <div className="exec-card p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-900">Recent Orders &amp; Deliverables</h2>
-              <Link href="/portal/orders" className="inline-flex items-center gap-1 text-xs font-medium text-[#7C5CFC] hover:underline">
+              <Link href="/portal/orders" className="inline-flex items-center gap-1 text-xs font-medium text-[#0284C7] hover:underline">
                 View all orders <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
             <div className="space-y-3">
               {orders.slice(0, 3).map((o) => (
-                <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200/80 bg-[#FAF9FE] p-4">
+                <div key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200/80 bg-[#F8FAFC] p-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs text-zinc-500">{o.orderUid}</span>
-                      <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2 py-0.5 text-[10px] font-medium uppercase text-[#5B3DF5]">
+                      <span className="rounded-full border border-sky-200/80 bg-[#F0F9FF] px-2 py-0.5 text-[10px] font-medium uppercase text-[#0369A1]">
                         {o.orderStatus}
                       </span>
                       <span className="rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] uppercase text-zinc-600">
@@ -228,7 +228,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs text-zinc-500">{o.orderUid}</span>
-                    <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2 py-0.5 text-[11px] font-medium uppercase text-[#5B3DF5]">
+                    <span className="rounded-full border border-sky-200/80 bg-[#F0F9FF] px-2 py-0.5 text-[11px] font-medium uppercase text-[#0369A1]">
                       {o.orderStatus}
                     </span>
                     <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] uppercase text-zinc-600">
@@ -285,7 +285,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
             <tbody className="divide-y divide-zinc-100 bg-white">
               {allDatasets.map((ds) => (
                 <tr key={ds.id} className="hover:bg-zinc-50/70">
-                  <td className="exec-td font-mono text-[11px] font-medium text-[#5B3DF5]">
+                  <td className="exec-td font-mono text-[11px] font-medium text-[#0369A1]">
                     {ds.datasetUid} (v{ds.versionNumber})
                   </td>
                   <td className="exec-td">
@@ -391,7 +391,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
         <div className="grid gap-5 md:grid-cols-2">
           <div className="exec-card space-y-4 p-6">
             <div className="flex items-center gap-3 border-b border-zinc-100 pb-3">
-              <div className="rounded-lg border border-violet-100 bg-[#FAF8FF] p-2 text-[#7C5CFC]">
+              <div className="rounded-lg border border-sky-100 bg-[#F0F9FF] p-2 text-[#0284C7]">
                 <Building2 className="h-5 w-5" />
               </div>
               <div>

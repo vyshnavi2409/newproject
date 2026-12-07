@@ -148,7 +148,7 @@ export default function QualityPage() {
             key={k.label}
             type="button"
             onClick={() => k.filter && setWorklistFilter(k.filter)}
-            className="exec-card p-4 text-left transition-all hover:border-violet-300 hover:shadow-md"
+            className="exec-card p-4 text-left transition-all hover:border-sky-300 hover:shadow-md"
           >
             <div className="text-[11px] font-medium text-zinc-500">{k.label}</div>
             <div className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
@@ -162,7 +162,7 @@ export default function QualityPage() {
       <div className="exec-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
-            <Filter className="h-4 w-4 text-[#7C5CFC]" /> Actionable Verification & Remediation Worklist
+            <Filter className="h-4 w-4 text-[#0284C7]" /> Actionable Verification & Remediation Worklist
           </h2>
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <select value={worklistEntity} onChange={(e) => setWorklistEntity(e.target.value as any)} className="exec-input w-auto font-medium">
@@ -213,7 +213,7 @@ export default function QualityPage() {
                   <td className="exec-td"><VerificationBadge status={item.overallVerificationStatus} /></td>
                   <td className="exec-td">
                     <div className="flex flex-wrap gap-1.5">
-                      <button onClick={() => openFieldModal(item)} className="inline-flex items-center gap-1 rounded-md border border-violet-200 bg-[#FAF8FF] px-2 py-1 text-[11px] font-medium text-[#5B3DF5] hover:bg-violet-100">
+                      <button onClick={() => openFieldModal(item)} className="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-[#F0F9FF] px-2 py-1 text-[11px] font-medium text-[#0369A1] hover:bg-sky-100">
                         <ShieldCheck className="h-3 w-3" /> Verify Field
                       </button>
                       <button onClick={() => verifyRecord(item.id, 'contact_verified', 'approved_all')} className="rounded-md bg-[#1B1926] px-2 py-1 text-[11px] font-medium text-white hover:bg-zinc-800">

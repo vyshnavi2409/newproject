@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8FC] text-sm text-zinc-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-sm text-zinc-500">
         Loading DataIntel Platform...
       </div>
     );
@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8FC]">
+    <div className="flex min-h-screen bg-[#F8FAFC]">
       {/* Fixed Architectural Light Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-zinc-200/80 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="flex items-center gap-2.5 border-b border-zinc-100 px-5 py-4">
@@ -193,12 +193,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       key={item.href}
                       href={item.href}
                       className={`flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${active
-                        ? 'border border-violet-200/80 bg-[#FAF8FF] font-semibold text-[#1B1926] shadow-sm'
+                        ? 'border border-sky-200/80 bg-[#F0F9FF] font-semibold text-[#1B1926] shadow-sm'
                         : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
                         }`}
                     >
                       <span className="flex items-center gap-2.5">
-                        <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#7C5CFC]' : 'text-zinc-400'}`} />
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#0284C7]' : 'text-zinc-400'}`} />
                         <span>{item.label}</span>
                       </span>
                       {badgeCount !== null && (
@@ -215,8 +215,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="border-t border-zinc-100 p-3">
-          <div className="flex items-center gap-2.5 rounded-xl border border-zinc-200/80 bg-[#FAF9FE] p-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-semibold text-[#5B3DF5]">
+          <div className="flex items-center gap-2.5 rounded-xl border border-zinc-200/80 bg-[#F8FAFC] p-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-semibold text-[#0369A1]">
               {initials || 'U'}
             </div>
             <div className="min-w-0 flex-1">
@@ -240,7 +240,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-zinc-200/80 bg-white/90 px-4 py-2.5 backdrop-blur-md lg:px-8">
           <div className="flex items-center gap-2 font-semibold text-zinc-900 lg:hidden">
-            <Database className="h-5 w-5 text-[#7C5CFC]" />
+            <Database className="h-5 w-5 text-[#0284C7]" />
             <span>DataIntel</span>
           </div>
 
@@ -251,7 +251,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 value={globalQ}
                 onChange={(e) => handleGlobalSearch(e.target.value)}
                 placeholder="Global search across Students, HR, Companies, Colleges..."
-                className="w-full rounded-lg border border-zinc-200 bg-[#FAF9FE] py-1.5 pl-8 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-[#7C5CFC] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7C5CFC]/15"
+                className="w-full rounded-lg border border-zinc-200 bg-[#F8FAFC] py-1.5 pl-8 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-[#0284C7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0284C7]/15"
               />
               {globalResults && (
                 <div className="absolute left-0 right-0 z-40 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-3 text-xs shadow-xl space-y-1.5">
@@ -260,8 +260,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <button onClick={() => setGlobalResults(null)} className="text-zinc-500 hover:text-zinc-800">Close</button>
                   </div>
                   {(globalResults.students ?? []).map((s: any) => (
-                    <Link key={s.id} href="/students" onClick={() => setGlobalResults(null)} className="block rounded-lg px-2 py-1.5 hover:bg-[#FAF8FF]">
-                      <span className="font-semibold text-[#7C5CFC]">[Student]</span> {s.fullName} <span className="text-zinc-400">({s.studentUid})</span>
+                    <Link key={s.id} href="/students" onClick={() => setGlobalResults(null)} className="block rounded-lg px-2 py-1.5 hover:bg-[#F0F9FF]">
+                      <span className="font-semibold text-[#0284C7]">[Student]</span> {s.fullName} <span className="text-zinc-400">({s.studentUid})</span>
                     </Link>
                   ))}
                   {(globalResults.hrContacts ?? []).map((h: any) => (

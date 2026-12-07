@@ -51,7 +51,7 @@ export function TraceabilityModal({ entityType, entityId, title, onClose }: Trac
           <div className="mt-5 space-y-6">
             <section>
               <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                <History className="h-3.5 w-3.5 text-[#7C5CFC]" /> Source Provenance ({data.sources?.length ?? 0})
+                <History className="h-3.5 w-3.5 text-[#0284C7]" /> Source Provenance ({data.sources?.length ?? 0})
               </h3>
               <div className="space-y-2">
                 {(data.sources ?? []).map((s: any) => (
@@ -104,14 +104,14 @@ export function TraceabilityModal({ entityType, entityId, title, onClose }: Trac
 
             <section>
               <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                <Share2 className="h-3.5 w-3.5 text-[#7C5CFC]" /> Customer Export & Sharing History ({data.exportHistory?.length ?? 0})
+                <Share2 className="h-3.5 w-3.5 text-[#0284C7]" /> Customer Export & Sharing History ({data.exportHistory?.length ?? 0})
               </h3>
               <div className="space-y-2">
                 {(data.exportHistory ?? []).map((ex: any, idx: number) => (
                   <div key={idx} className="rounded-lg border border-zinc-200/80 bg-white p-3 text-xs">
                     <div className="flex items-center justify-between font-medium text-zinc-900">
                       <span>{ex.customer?.organizationName} ({ex.customer?.customerUid})</span>
-                      <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2 py-0.5 font-mono text-[11px] text-[#5B3DF5]">
+                      <span className="rounded-full border border-sky-200/80 bg-[#F0F9FF] px-2 py-0.5 font-mono text-[11px] text-[#0369A1]">
                         {ex.datasetUid}
                       </span>
                     </div>

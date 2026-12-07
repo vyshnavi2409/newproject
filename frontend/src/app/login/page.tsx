@@ -105,7 +105,7 @@ export default function LoginPage() {
         <div className="grid w-full items-center gap-10 lg:grid-cols-12">
           {/* Left Editorial Statement */}
           <div className="hidden space-y-6 lg:col-span-6 lg:block">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200/80 bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#7C5CFC] shadow-sm backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200/80 bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#0284C7] shadow-sm backdrop-blur-sm">
               Welcome Back
             </span>
             <h1 className="font-editorial text-5xl font-normal leading-[1.02] tracking-tight text-zinc-900">
@@ -124,7 +124,7 @@ export default function LoginPage() {
                     key={h.title}
                     className="rounded-2xl border border-white/90 bg-white/80 p-3.5 shadow-[0_4px_20px_rgba(27,25,38,0.04)] backdrop-blur-md"
                   >
-                    <div className="mb-1.5 inline-flex rounded-lg border border-violet-100 bg-[#FAF8FF] p-1.5 text-[#7C5CFC]">
+                    <div className="mb-1.5 inline-flex rounded-lg border border-sky-100 bg-[#F0F9FF] p-1.5 text-[#0284C7]">
                       <Icon className="h-3.5 w-3.5" />
                     </div>
                     <div className="text-xs font-semibold text-zinc-900">{h.title}</div>
@@ -138,7 +138,7 @@ export default function LoginPage() {
           {/* Right Frosted Glass Auth Card */}
           <div className="mx-auto w-full max-w-md lg:col-span-6 lg:ml-auto lg:mr-0">
             <div className="rounded-3xl border border-white/90 bg-white/70 p-2.5 shadow-[0_28px_70px_rgba(27,25,38,0.12)] backdrop-blur-xl">
-              <div className="rounded-2xl border border-zinc-200/75 border-t-2 border-t-[#7C5CFC] bg-white p-7 sm:p-8">
+              <div className="rounded-2xl border border-zinc-200/75 border-t-2 border-t-[#0284C7] bg-white p-7 sm:p-8">
                 <div className="mb-5">
                   <h2 className="font-editorial text-3xl font-normal tracking-tight text-zinc-900">
                     Sign in to DataIntel
@@ -215,7 +215,7 @@ export default function LoginPage() {
                           }}
                           className={`rounded-xl border p-2.5 text-left transition ${
                             selected
-                              ? 'border-[#7C5CFC] bg-[#FAF8FF] ring-2 ring-[#7C5CFC]/15'
+                              ? 'border-[#0284C7] bg-[#F0F9FF] ring-2 ring-[#0284C7]/15'
                               : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50'
                           }`}
                         >
@@ -227,7 +227,7 @@ export default function LoginPage() {
                   </div>
                   <div className="mt-4 text-center text-xs text-zinc-500">
                     New organization?{' '}
-                    <Link href="/signup" className="font-semibold text-[#7C5CFC] hover:underline">
+                    <Link href="/signup" className="font-semibold text-[#0284C7] hover:underline">
                       Sign Up as Customer
                     </Link>
                   </div>

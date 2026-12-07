@@ -75,7 +75,7 @@ export default function CollegesPage() {
                 <td className="exec-td font-semibold text-zinc-900">{col.name}</td>
                 <td className="exec-td">{[col.location?.city, col.location?.district].filter(Boolean).join(' / ') || '—'}</td>
                 <td className="exec-td">{col.location?.state || '—'}</td>
-                <td className="exec-td font-semibold tabular-nums text-[#7C5CFC]">{(col._count?.students ?? 0).toLocaleString()}</td>
+                <td className="exec-td font-semibold tabular-nums text-[#0284C7]">{(col._count?.students ?? 0).toLocaleString()}</td>
                 <td className="exec-td"><VerificationBadge status={col.overallVerificationStatus} /></td>
               </tr>
             ))}

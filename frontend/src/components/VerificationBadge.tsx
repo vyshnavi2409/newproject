@@ -3,7 +3,7 @@
 const STATUS_STYLES: Record<string, { pill: string; dot: string; label: string }> = {
   unverified: { pill: 'bg-zinc-100 text-zinc-700 border-zinc-200', dot: 'bg-zinc-400', label: 'Unverified' },
   format_validated: { pill: 'bg-sky-50 text-sky-700 border-sky-200/80', dot: 'bg-sky-500', label: 'Format Validated' },
-  contact_verified: { pill: 'bg-[#FAF8FF] text-[#5B3DF5] border-violet-200/80', dot: 'bg-[#7C5CFC]', label: 'Contact Verified' },
+  contact_verified: { pill: 'bg-[#F0F9FF] text-[#0369A1] border-sky-200/80', dot: 'bg-[#0284C7]', label: 'Contact Verified' },
   source_verified: { pill: 'bg-teal-50 text-teal-700 border-teal-200/80', dot: 'bg-teal-500', label: 'Source Verified' },
   fully_verified: { pill: 'bg-emerald-50 text-emerald-700 border-emerald-200/80', dot: 'bg-emerald-500', label: 'Fully Verified' },
   needs_review: { pill: 'bg-amber-50 text-amber-800 border-amber-200/80', dot: 'bg-amber-500', label: 'Needs Review' },

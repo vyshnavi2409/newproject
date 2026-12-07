@@ -161,7 +161,7 @@ export default function OrdersAndExportsPage() {
                     <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] font-medium uppercase text-zinc-600">
                       {o.paymentStatus}
                     </span>
-                    <span className="rounded-full border border-violet-200/80 bg-[#FAF8FF] px-2 py-0.5 text-[10px] font-medium uppercase text-[#5B3DF5]">
+                    <span className="rounded-full border border-sky-200/80 bg-[#F0F9FF] px-2 py-0.5 text-[10px] font-medium uppercase text-[#0369A1]">
                       {o.orderStatus}
                     </span>
                   </div>
@@ -209,12 +209,12 @@ export default function OrdersAndExportsPage() {
             <tbody className="divide-y divide-zinc-100 bg-white">
               {exportsList.map((ex) => (
                 <tr key={ex.id} className="hover:bg-zinc-50/70">
-                  <td className="exec-td font-mono text-[11px] font-medium text-[#5B3DF5]">{ex.datasetUid} (v{ex.versionNumber})</td>
+                  <td className="exec-td font-mono text-[11px] font-medium text-[#0369A1]">{ex.datasetUid} (v{ex.versionNumber})</td>
                   <td className="exec-td text-zinc-700">{ex.order?.orderUid} • {ex.order?.customer?.organizationName}</td>
                   <td className="exec-td font-semibold tabular-nums text-zinc-900">{ex.recordCount.toLocaleString()}</td>
                   <td className="exec-td text-[11px] text-zinc-500">{(ex.approvedFields ?? []).join(', ')}</td>
                   <td className="exec-td">
-                    <a href={getDownloadUrl(`/exports/${ex.id}/download`)} className="inline-flex items-center gap-1 font-medium text-[#7C5CFC] hover:underline">
+                    <a href={getDownloadUrl(`/exports/${ex.id}/download`)} className="inline-flex items-center gap-1 font-medium text-[#0284C7] hover:underline">
                       <Download className="h-3.5 w-3.5" /> {ex.exportFormat.toUpperCase()}
                     </a>
                   </td>

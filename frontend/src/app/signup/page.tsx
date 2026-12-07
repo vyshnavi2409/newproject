@@ -94,14 +94,14 @@ export default function SignupPage() {
 
             <div className="max-w-lg space-y-3 pt-1 text-xs text-zinc-600">
               <div className="flex items-start gap-2.5 rounded-2xl border border-white/90 bg-white/80 p-4 shadow-[0_4px_20px_rgba(27,25,38,0.04)] backdrop-blur-md">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C5CFC]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
                 <div>
                   <div className="font-semibold text-zinc-900">Row-Level Data Isolation</div>
                   <p className="mt-0.5 text-zinc-500">Your orders, invoices, and dataset downloads stay strictly isolated to your organization.</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 rounded-2xl border border-white/90 bg-white/80 p-4 shadow-[0_4px_20px_rgba(27,25,38,0.04)] backdrop-blur-md">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C5CFC]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
                 <div>
                   <div className="font-semibold text-zinc-900">Verified Contacts &amp; Checksums</div>
                   <p className="mt-0.5 text-zinc-500">Every delivered workbook includes a Dataset_Metadata sheet and SHA-256 verification signature.</p>
@@ -112,7 +112,7 @@ export default function SignupPage() {
 
           <div className="mx-auto w-full max-w-md lg:col-span-6 lg:ml-auto lg:mr-0">
             <div className="rounded-3xl border border-white/90 bg-white/70 p-2.5 shadow-[0_28px_70px_rgba(27,25,38,0.12)] backdrop-blur-xl">
-              <div className="rounded-2xl border border-zinc-200/75 border-t-2 border-t-[#7C5CFC] bg-white p-7 sm:p-8">
+              <div className="rounded-2xl border border-zinc-200/75 border-t-2 border-t-[#0284C7] bg-white p-7 sm:p-8">
                 <div className="mb-5">
                   <h2 className="font-editorial text-3xl font-normal tracking-tight text-zinc-900">
                     Create Customer Account
@@ -236,7 +236,7 @@ export default function SignupPage() {
 
                 <div className="mt-5 border-t border-zinc-100 pt-4 text-center text-xs text-zinc-500">
                   Already have an account?{' '}
-                  <Link href="/login" className="font-semibold text-[#7C5CFC] hover:underline">
+                  <Link href="/login" className="font-semibold text-[#0284C7] hover:underline">
                     Sign In
                   </Link>
                 </div>

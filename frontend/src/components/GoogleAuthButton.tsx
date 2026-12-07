@@ -53,7 +53,7 @@ export function GoogleAuthButton({ label = 'Continue with Google' }: { label?: s
       </button>
 
       {showConfigTip && (
-        <div className="rounded-xl border border-violet-200/80 bg-[#FAF8FF] p-3 text-[11px] leading-relaxed text-zinc-600">
+        <div className="rounded-xl border border-sky-200/80 bg-[#F0F9FF] p-3 text-[11px] leading-relaxed text-zinc-600">
           <div className="font-semibold text-zinc-900">Google OAuth Ready to Activate</div>
           <p className="mt-1">
             Add <code className="rounded bg-white px-1 py-0.5 text-[10px] text-zinc-800">GOOGLE_CLIENT_ID</code> and{' '}

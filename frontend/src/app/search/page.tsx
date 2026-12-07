@@ -131,22 +131,22 @@ export default function SearchEnginePage() {
       </div>
 
       {/* Natural Language Prompt Bar */}
-      <div className="rounded-2xl border border-violet-200/80 border-t-2 border-t-[#7C5CFC] bg-[#FAF8FF] p-5">
+      <div className="rounded-2xl border border-sky-200/80 border-t-2 border-t-[#0284C7] bg-[#F0F9FF] p-5">
         <label className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[#1B1926]">
-          <Sparkles className="h-3.5 w-3.5 text-[#7C5CFC]" /> AI-Assisted Natural Language Filter Translator
+          <Sparkles className="h-3.5 w-3.5 text-[#0284C7]" /> AI-Assisted Natural Language Filter Translator
         </label>
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <input
             value={nlQuery}
             onChange={(e) => setNlQuery(e.target.value)}
             placeholder='e.g. "Find HR contacts from MNC companies in Hyderabad"'
-            className="exec-input flex-1 border-violet-200/80 bg-white"
+            className="exec-input flex-1 border-sky-200/80 bg-white"
           />
           <button onClick={handleTranslate} className="exec-btn-primary whitespace-nowrap">
             Translate to Filters
           </button>
         </div>
-        {notice && <p className="mt-2 text-[11px] font-medium text-[#5B3DF5]">{notice}</p>}
+        {notice && <p className="mt-2 text-[11px] font-medium text-[#0369A1]">{notice}</p>}
       </div>
 
       {/* Visual Editable AND/OR Filter Builder */}
@@ -165,7 +165,7 @@ export default function SearchEnginePage() {
               <option value="OR">ANY match (OR)</option>
             </select>
             <label className="ml-1 flex items-center gap-1.5 text-zinc-600">
-              <input type="checkbox" checked={excludeDuplicates} onChange={(e) => setExcludeDuplicates(e.target.checked)} className="rounded border-zinc-300 text-[#7C5CFC]" />
+              <input type="checkbox" checked={excludeDuplicates} onChange={(e) => setExcludeDuplicates(e.target.checked)} className="rounded border-zinc-300 text-[#0284C7]" />
               Exclude Merged/Duplicates
             </label>
           </div>
@@ -207,7 +207,7 @@ export default function SearchEnginePage() {
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             {totalCount !== null && (
               <span className="font-medium text-zinc-700">
-                Matching Records: <span className="font-semibold text-[#7C5CFC] tabular-nums">{totalCount.toLocaleString()}</span>
+                Matching Records: <span className="font-semibold text-[#0284C7] tabular-nums">{totalCount.toLocaleString()}</span>
               </span>
             )}
             <input placeholder="Save filter name..." value={saveName} onChange={(e) => setSaveName(e.target.value)} className="exec-input w-44 py-1.5" />

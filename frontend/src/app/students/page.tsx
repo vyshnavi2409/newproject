@@ -163,9 +163,9 @@ export default function StudentsPage() {
       </div>
 
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200/80 bg-[#FAF8FF] px-4 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200/80 bg-[#F0F9FF] px-4 py-2.5 text-xs">
           <span className="flex items-center gap-2 font-semibold text-[#1B1926]">
-            <CheckSquare className="h-4 w-4 text-[#7C5CFC]" /> {selectedIds.length} students selected
+            <CheckSquare className="h-4 w-4 text-[#0284C7]" /> {selectedIds.length} students selected
           </span>
           <div className="flex gap-2">
             <button onClick={() => bulkApproveSharing('approved_all', 'fully_verified')} className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700">Mark Verified & Shareable</button>
@@ -223,10 +223,10 @@ export default function StudentsPage() {
                 {visibleCols.includes('sharing') && <td className="exec-td"><VerificationBadge status={s.sharingEligibility} /></td>}
                 <td className="exec-td">
                   <div className="flex items-center gap-2.5">
-                    <button onClick={() => openDetail(s.id)} className="inline-flex items-center gap-1 font-medium text-zinc-600 hover:text-[#7C5CFC]">
+                    <button onClick={() => openDetail(s.id)} className="inline-flex items-center gap-1 font-medium text-zinc-600 hover:text-[#0284C7]">
                       <Eye className="h-3.5 w-3.5" /> Profile
                     </button>
-                    <button onClick={() => setTraceId(s.id)} className="inline-flex items-center gap-1 font-medium text-[#7C5CFC] hover:underline">
+                    <button onClick={() => setTraceId(s.id)} className="inline-flex items-center gap-1 font-medium text-[#0284C7] hover:underline">
                       <History className="h-3.5 w-3.5" /> Trace
                     </button>
                   </div>

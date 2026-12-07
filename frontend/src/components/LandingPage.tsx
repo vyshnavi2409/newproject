@@ -51,7 +51,7 @@ const SHOWCASE_PILLARS = [
     cardTitle: 'Engineering Talent Batch',
     cardMeta: '3 colleges synced • Auto-mapped',
     rows: [
-      { name: 'Academic Registry Sync', sub: 'GPREC Kurnool • CSE, ECE, IT', badge: 'Mapped', tone: 'text-violet-700 bg-violet-50 border-violet-200/80' },
+      { name: 'Academic Registry Sync', sub: 'GPREC Kurnool • CSE, ECE, IT', badge: 'Mapped', tone: 'text-sky-700 bg-sky-50 border-sky-200/80' },
       { name: 'Phone & Email Normalization', sub: 'E.164 format + lowercase domain', badge: 'Valid', tone: 'text-emerald-700 bg-emerald-50 border-emerald-200/80' },
       { name: 'Skill & Branch Tagging', sub: 'Python, SQL, Java, Data Science', badge: 'Ready', tone: 'text-zinc-700 bg-zinc-100 border-zinc-200' },
     ],
@@ -64,7 +64,7 @@ const SHOWCASE_PILLARS = [
     cardMeta: '5 steps • Automated + Human review',
     rows: [
       { name: 'DNS MX Domain Check', sub: 'Verified corporate HR mail exchangers', badge: 'Verified', tone: 'text-emerald-700 bg-emerald-50 border-emerald-200/80' },
-      { name: 'Fuzzy Company Deduplication', sub: 'pg_trgm similarity scan resolved', badge: 'Clean', tone: 'text-violet-700 bg-violet-50 border-violet-200/80' },
+      { name: 'Fuzzy Company Deduplication', sub: 'pg_trgm similarity scan resolved', badge: 'Clean', tone: 'text-sky-700 bg-sky-50 border-sky-200/80' },
       { name: 'Suppression Compliance', sub: 'Opt-outs excluded from customer exports', badge: 'Protected', tone: 'text-zinc-700 bg-zinc-100 border-zinc-200' },
     ],
   },
@@ -76,7 +76,7 @@ const SHOWCASE_PILLARS = [
     cardMeta: 'DS-2026-010006 • XLSX + Metadata',
     rows: [
       { name: 'Verified CSE Cohort (AP)', sub: '1,000 rows • Approved columns only', badge: 'Fulfilled', tone: 'text-emerald-700 bg-emerald-50 border-emerald-200/80' },
-      { name: 'SHA-256 Integrity Checksum', sub: 'Dataset_Metadata audit sheet attached', badge: 'Signed', tone: 'text-violet-700 bg-violet-50 border-violet-200/80' },
+      { name: 'SHA-256 Integrity Checksum', sub: 'Dataset_Metadata audit sheet attached', badge: 'Signed', tone: 'text-sky-700 bg-sky-50 border-sky-200/80' },
       { name: 'Row-Level Buyer Isolation', sub: 'Accessible only inside Customer Portal', badge: 'Isolated', tone: 'text-zinc-700 bg-zinc-100 border-zinc-200' },
     ],
   },
@@ -182,13 +182,13 @@ export function LandingPage() {
                 <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3">
                   <div className="flex items-center gap-2 text-xs text-zinc-600">
                     <svg className="h-5 w-5 -rotate-90" viewBox="0 0 24 24">
-                      <circle cx="12" cy="12" r="9" fill="none" stroke="#EDE9FE" strokeWidth="2.5" />
+                      <circle cx="12" cy="12" r="9" fill="none" stroke="#E0F2FE" strokeWidth="2.5" />
                       <circle
                         cx="12"
                         cy="12"
                         r="9"
                         fill="none"
-                        stroke="#7C5CFC"
+                        stroke="#0284C7"
                         strokeWidth="2.5"
                         strokeDasharray="56.5"
                         strokeDashoffset="11"
@@ -218,7 +218,7 @@ export function LandingPage() {
             return (
               <div key={item.title} className="p-7 lg:p-8">
                 <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
-                  <Icon className="h-3.5 w-3.5 text-[#7C5CFC]" />
+                  <Icon className="h-3.5 w-3.5 text-[#0284C7]" />
                   <span>{item.title}</span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-zinc-500">{item.desc}</p>
@@ -250,15 +250,15 @@ export function LandingPage() {
                   key={pillar.id}
                   type="button"
                   onClick={() => setActivePillar(pillar.id as any)}
-                  className={`block w-full p-7 text-left transition ${active ? 'bg-[#FAF8FF]' : 'bg-white hover:bg-zinc-50/70'
+                  className={`block w-full p-7 text-left transition ${active ? 'bg-[#F0F9FF]' : 'bg-white hover:bg-zinc-50/70'
                     }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-zinc-900">{pillar.title}</span>
-                    {active && <span className="h-2 w-2 rounded-full bg-[#7C5CFC]" />}
+                    {active && <span className="h-2 w-2 rounded-full bg-[#0284C7]" />}
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-zinc-500">{pillar.desc}</p>
-                  <span className="mt-3.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#7C5CFC]">
+                  <span className="mt-3.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#0284C7]">
                     Preview workflow <ArrowRight className="h-3 w-3" />
                   </span>
                 </button>
@@ -272,7 +272,7 @@ export function LandingPage() {
             <div className="relative w-full max-w-md rounded-2xl border border-white/90 bg-white/95 p-5 shadow-[0_20px_50px_rgba(27,25,38,0.10)] backdrop-blur-md">
               <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
                 <div className="flex items-center gap-2 text-xs font-semibold text-zinc-900">
-                  <FileSpreadsheet className="h-4 w-4 text-[#7C5CFC]" />
+                  <FileSpreadsheet className="h-4 w-4 text-[#0284C7]" />
                   <span>{selectedShowcase.cardTitle}</span>
                 </div>
                 <span className="text-[11px] text-zinc-400">{selectedShowcase.cardMeta}</span>
@@ -332,7 +332,7 @@ export function LandingPage() {
                       'Strict PostgreSQL Row-Level Security isolation',
                     ].map((item) => (
                       <li key={item} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-[#7C5CFC]" />
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[#0284C7]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -348,11 +348,11 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between border-t-2 border-t-[#7C5CFC] bg-[#FAF8FF]/55 p-8 lg:p-10">
+              <div className="flex flex-col justify-between border-t-2 border-t-[#0284C7] bg-[#F0F9FF]/55 p-8 lg:p-10">
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-zinc-900">Platform Admin</span>
-                    <span className="rounded-full border border-violet-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#7C5CFC]">
+                    <span className="rounded-full border border-sky-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#0284C7]">
                       Full Governance
                     </span>
                   </div>
@@ -371,7 +371,7 @@ export function LandingPage() {
                       'Approve customer orders, customize columns & export',
                     ].map((item) => (
                       <li key={item} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-[#7C5CFC]" />
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[#0284C7]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -388,9 +388,9 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200/80 bg-[#FAF8FC] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200/80 bg-[#F8FAFC] px-6 py-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#7C5CFC]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-[#0284C7]">
                   <GitMerge className="h-4 w-4" />
                 </div>
                 <div>
@@ -434,7 +434,7 @@ export function LandingPage() {
       <section id="contact" className="bg-white py-20">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="space-y-4 lg:col-span-5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#7C5CFC]">Contact Us</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#0284C7]">Contact Us</div>
             <h2 className="font-editorial text-4xl font-normal tracking-tight text-zinc-900">
               Let&apos;s scope your next verified dataset
             </h2>
@@ -443,15 +443,15 @@ export function LandingPage() {
             </p>
             <div className="space-y-3 pt-2 text-xs text-zinc-600">
               <div className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-[#7C5CFC]" />
+                <Mail className="h-4 w-4 text-[#0284C7]" />
                 <span>support@dataintel.local</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#7C5CFC]" />
+                <Phone className="h-4 w-4 text-[#0284C7]" />
                 <span>+91 80 4120 8800 (Mon–Fri, 9:00 AM – 6:30 PM IST)</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 text-[#7C5CFC]" />
+                <MapPin className="h-4 w-4 text-[#0284C7]" />
                 <span>Hyderabad &amp; Bengaluru, India</span>
               </div>
             </div>
@@ -521,7 +521,7 @@ export function LandingPage() {
       </section>
 
       {/* Clean 4-Column Architectural Footer */}
-      <footer className="border-t border-zinc-200/80 bg-[#FAF8FC]">
+      <footer className="border-t border-zinc-200/80 bg-[#F8FAFC]">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-3">
@@ -559,7 +559,7 @@ export function LandingPage() {
               <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Get Started</div>
               <ul className="mt-3 space-y-2 text-xs text-zinc-600">
                 <li><Link href="/login" className="font-medium text-zinc-900 hover:underline">Sign In</Link></li>
-                <li><Link href="/signup" className="font-medium text-[#7C5CFC] hover:underline">Sign Up (Customer)</Link></li>
+                <li><Link href="/signup" className="font-medium text-[#0284C7] hover:underline">Sign Up (Customer)</Link></li>
                 <li><a href="#contact" className="hover:text-zinc-950">Contact Us</a></li>
               </ul>
             </div>

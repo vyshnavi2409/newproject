@@ -206,7 +206,7 @@ export default function ImportsPage() {
       </div>
 
       {msg && (
-        <div className="rounded-lg border border-violet-200/80 bg-[#FAF8FF] px-4 py-2.5 text-xs font-medium text-[#1B1926]">
+        <div className="rounded-lg border border-sky-200/80 bg-[#F0F9FF] px-4 py-2.5 text-xs font-medium text-[#1B1926]">
           {msg}
         </div>
       )}
@@ -325,7 +325,7 @@ export default function ImportsPage() {
 
       {/* Step 8-10: Staging Preview */}
       {activeBatch && (
-        <div className="exec-card space-y-4 border-t-2 border-t-[#7C5CFC] p-5">
+        <div className="exec-card space-y-4 border-t-2 border-t-[#0284C7] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-zinc-900">
@@ -336,14 +336,14 @@ export default function ImportsPage() {
                 <span className="text-emerald-700">Valid New: <b>{activeBatch.validRows}</b></span>
                 <span className="text-amber-700">Duplicates: <b>{activeBatch.duplicateRows}</b></span>
                 <span className="text-rose-700">Errors: <b>{activeBatch.errorRows}</b></span>
-                <span className="text-[#5B3DF5]">Imported: <b>{activeBatch.importedRows}</b></span>
+                <span className="text-[#0369A1]">Imported: <b>{activeBatch.importedRows}</b></span>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button onClick={() => setShowMapper(!showMapper)} className="exec-btn-secondary">
                 {showMapper ? 'Hide Mapper' : 'Edit Column Mapping'}
               </button>
-              <button onClick={handleValidate} disabled={busy} className="rounded-lg border border-violet-200 bg-[#FAF8FF] px-3 py-1.5 text-xs font-medium text-[#5B3DF5] hover:bg-violet-100">
+              <button onClick={handleValidate} disabled={busy} className="rounded-lg border border-sky-200 bg-[#F0F9FF] px-3 py-1.5 text-xs font-medium text-[#0369A1] hover:bg-sky-100">
                 Re-Validate
               </button>
               <select
@@ -408,7 +408,7 @@ export default function ImportsPage() {
                           <option value="fix_required">Fix Required</option>
                           <option value="rejected">Reject</option>
                         </select>
-                        <button onClick={() => openInlineEdit(r)} className="inline-flex items-center gap-1 font-medium text-[#7C5CFC] hover:underline">
+                        <button onClick={() => openInlineEdit(r)} className="inline-flex items-center gap-1 font-medium text-[#0284C7] hover:underline">
                           <Edit3 className="h-3.5 w-3.5" /> Fix
                         </button>
                       </div>
@@ -424,7 +424,7 @@ export default function ImportsPage() {
       {/* Batch History */}
       <div className="exec-card p-5">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-900">
-          <FileSpreadsheet className="h-4 w-4 text-[#7C5CFC]" /> Recent Import Batches
+          <FileSpreadsheet className="h-4 w-4 text-[#0284C7]" /> Recent Import Batches
         </h2>
         <div className="exec-table-wrap">
           <table className="min-w-full divide-y divide-zinc-200/80 text-xs">
@@ -451,7 +451,7 @@ export default function ImportsPage() {
                     </span>
                   </td>
                   <td className="exec-td">
-                    <button onClick={() => loadBatchRows(b.id)} className="font-medium text-[#7C5CFC] hover:underline">
+                    <button onClick={() => loadBatchRows(b.id)} className="font-medium text-[#0284C7] hover:underline">
                       Open Preview
                     </button>
                   </td>

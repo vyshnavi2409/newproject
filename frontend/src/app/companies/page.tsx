@@ -78,7 +78,7 @@ export default function CompaniesPage() {
                 <td className="exec-td font-mono text-[11px] text-zinc-500">{c.companyUid}</td>
                 <td className="exec-td">
                   <div className="font-semibold text-zinc-900">{c.name}</div>
-                  <div className="text-[11px] text-[#7C5CFC]">{c.domain || c.website || '—'}</div>
+                  <div className="text-[11px] text-[#0284C7]">{c.domain || c.website || '—'}</div>
                 </td>
                 <td className="exec-td">{c.industry?.name || '—'} • {c.companyType || '—'}</td>
                 <td className="exec-td">
