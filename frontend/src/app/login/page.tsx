@@ -18,13 +18,6 @@ import { useAuth } from '@/lib/auth-context';
 import { ScenicHorizonBackdrop } from '@/components/ScenicHorizonBackdrop';
 import { GoogleAuthButton } from '@/components/GoogleAuthButton';
 
-const SUPER_ADMIN_DEMO = {
-  label: 'Super Admin Demo Login',
-  email: 'admin@dataintel.local',
-  pass: 'Admin@12345',
-  desc: 'Full platform governance, Excel imports, verification, CRM & approvals',
-};
-
 const HIGHLIGHTS = [
   { icon: UploadCloud, title: '10-Step Staging', desc: 'Clean imports from Excel, CSV & Sheets' },
   { icon: ShieldCheck, title: 'DNS MX & Field Audit', desc: 'Continuous verification & dedup' },
@@ -207,28 +200,7 @@ export default function LoginPage() {
                 </form>
 
                 <div className="mt-6 border-t border-zinc-100 pt-5">
-                  <div className="mb-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Fixed Super Admin Demo Login
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEmail(SUPER_ADMIN_DEMO.email);
-                      setPassword(SUPER_ADMIN_DEMO.pass);
-                    }}
-                    className={`w-full rounded-xl border p-3 text-left transition ${
-                      email === SUPER_ADMIN_DEMO.email
-                        ? 'border-[#0284C7] bg-[#F0F9FF] ring-2 ring-[#0284C7]/15'
-                        : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-zinc-900">{SUPER_ADMIN_DEMO.label}</span>
-                      <span className="font-mono text-[10px] text-[#0369A1]">{SUPER_ADMIN_DEMO.email}</span>
-                    </div>
-                    <div className="mt-0.5 text-[11px] text-zinc-500">{SUPER_ADMIN_DEMO.desc}</div>
-                  </button>
-                  <div className="mt-4 text-center text-xs text-zinc-500">
+                  <div className="text-center text-xs text-zinc-500">
                     New organization?{' '}
                     <Link href="/signup" className="font-semibold text-[#0284C7] hover:underline">
                       Sign Up as Customer

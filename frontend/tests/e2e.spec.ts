@@ -15,14 +15,14 @@ test.describe('DataIntel Frontend E2E Verification', () => {
     await page.getByRole('link', { name: 'Sign In' }).first().click();
     await expect(page.getByText('Sign in to DataIntel')).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
-    await expect(page.getByText('Fixed Super Admin Demo Login')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Super Admin Demo Login/ })).toBeVisible();
+    await expect(page.getByText('Fixed Super Admin Demo Login')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
   });
 
   test('admin can sign in, search, inspect imports, quality, orders, and analytics', async ({ page }) => {
     await page.goto('/login');
-    await page.getByRole('button', { name: /Super Admin Demo Login/ }).click();
+    await page.locator('input[type="email"]').fill('admin@dataintel.local');
+    await page.locator('input[type="password"]').fill('Admin@12345');
     await page.getByRole('button', { name: 'Sign In' }).click();
     await expect(page.getByText('Data Ecosystem Overview')).toBeVisible({ timeout: 15000 });
 
