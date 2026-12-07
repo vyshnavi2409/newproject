@@ -213,27 +213,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-
-        <div className="border-t border-zinc-100 p-3">
-          <div className="flex items-center gap-2.5 rounded-xl border border-zinc-200/80 bg-[#F8FAFC] p-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-semibold text-[#0369A1]">
-              {initials || 'U'}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-semibold text-zinc-900">{user.fullName}</div>
-              <div className="truncate text-[10px] font-medium uppercase tracking-wide text-zinc-500">
-                {user.roleCode === 'super_admin' ? 'Platform Admin' : 'Customer'}
-              </div>
-            </div>
-            <button
-              onClick={handleLogout}
-              title="Sign Out"
-              className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white hover:text-rose-600"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
       </aside>
 
       {/* Main Content Column */}
@@ -284,12 +263,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          <div className="hidden items-center gap-3 lg:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+          <div className="ml-auto hidden items-center gap-3 lg:flex">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Database Online
             </span>
-            <span className="text-xs text-zinc-500">{user.email}</span>
+            <div className="flex items-center gap-2.5 rounded-xl border border-zinc-200/80 bg-[#F8FAFC] px-2.5 py-1.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[11px] font-semibold text-[#0369A1]">
+                {initials || 'U'}
+              </div>
+              <div className="min-w-0 leading-tight">
+                <div className="max-w-[160px] truncate text-xs font-semibold text-zinc-900">{user.fullName}</div>
+                <div className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+                  {user.roleCode === 'super_admin' ? 'Platform Admin' : 'Customer'}
+                </div>
+              </div>
+              <button
+                onClick={handleLogout}
+                title="Sign Out"
+                className="ml-1 rounded-lg p-1 text-zinc-400 transition hover:bg-white hover:text-rose-600"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
           <button
