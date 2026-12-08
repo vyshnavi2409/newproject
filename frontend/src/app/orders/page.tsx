@@ -15,6 +15,8 @@ export default function OrdersAndExportsPage() {
   const [exportModalOrder, setExportModalOrder] = useState<any>(null);
   const [exportFormat, setExportFormat] = useState<'xlsx' | 'csv'>('xlsx');
   const [exportCols, setExportCols] = useState<string[]>([]);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportError, setExportError] = useState('');
   const [form, setForm] = useState({
     customerId: '',
     requirementTitle: '',
@@ -95,23 +97,32 @@ export default function OrdersAndExportsPage() {
 
   const openExportDialog = (order: any) => {
     setExportModalOrder(order);
+    setExportError('');
     setExportCols(order.approvedColumns?.length ? order.approvedColumns : (order.targetEntityType === 'hr_contact' ? HR_EXPORT_COLS : STUDENT_EXPORT_COLS));
     setExportFormat('xlsx');
   };
 
   const runGenerateExport = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!exportModalOrder) return;
-    await apiFetch('/exports/generate', {
-      method: 'POST',
-      body: JSON.stringify({
-        orderId: exportModalOrder.id,
-        exportFormat,
-        selectedColumns: exportCols,
-      }),
-    });
-    setExportModalOrder(null);
-    load();
+    if (!exportModalOrder || exportBusy) return;
+    setExportBusy(true);
+    setExportError('');
+    try {
+      await apiFetch('/exports/generate', {
+        method: 'POST',
+        body: JSON.stringify({
+          orderId: exportModalOrder.id,
+          exportFormat,
+          selectedColumns: exportCols,
+        }),
+      });
+      setExportModalOrder(null);
+      await load();
+    } catch (err: any) {
+      setExportError(err.message || 'Export generation failed');
+    } finally {
+      setExportBusy(false);
+    }
   };
 
   const availablePoolCols = form.targetEntityType === 'hr_contact' ? HR_EXPORT_COLS : STUDENT_EXPORT_COLS;
@@ -233,6 +244,11 @@ export default function OrdersAndExportsPage() {
             <p className="text-xs text-zinc-500 tabular-nums">
               Available matching approved records: <b className="text-zinc-900">{exportModalOrder.availableCount.toLocaleString()}</b> • Requested cap: <b className="text-zinc-900">{exportModalOrder.requestedCount.toLocaleString()}</b>
             </p>
+            {exportError && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+                {exportError}
+              </div>
+            )}
             <div>
               <label className="mb-1 block text-xs font-medium text-zinc-700">Format</label>
               <select value={exportFormat} onChange={(e) => setExportFormat(e.target.value as any)} className="exec-input">
@@ -257,7 +273,9 @@ export default function OrdersAndExportsPage() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setExportModalOrder(null)} className="exec-btn-secondary">Cancel</button>
-              <button type="submit" disabled={exportCols.length === 0} className="exec-btn-primary disabled:opacity-50">Generate & Log Export</button>
+              <button type="submit" disabled={exportCols.length === 0 || exportBusy} className="exec-btn-primary disabled:opacity-50">
+                {exportBusy ? 'Generating...' : 'Generate & Log Export'}
+              </button>
             </div>
           </form>
         </div>

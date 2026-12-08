@@ -73,6 +73,16 @@ ordersRouter.post('/my', requireAuth, requireRoles('customer'), async (req: Auth
     return;
   }
 
+  const emptyAst: FilterGroup = { logic: 'AND', conditions: [] };
+  const availSearch = await executeStructuredSearch({
+    entity: parsed.data.targetEntityType as 'student' | 'hr_contact' | 'candidate',
+    filterAst: emptyAst,
+    onlyApprovedForSharing: true,
+    excludeDuplicates: true,
+    page: 1,
+    limit: 1,
+  });
+
   const order = await withRlsContext(
     { roleCode: req.user.roleCode, userId: req.user.id, customerId: req.user.customerId },
     (tx) =>
@@ -82,7 +92,10 @@ ordersRouter.post('/my', requireAuth, requireRoles('customer'), async (req: Auth
           requirementTitle: parsed.data.requirementTitle,
           requirementDescription: parsed.data.requirementDescription,
           targetEntityType: parsed.data.targetEntityType as EntityType,
+          filterCriteriaJson: emptyAst as unknown as Prisma.InputJsonValue,
           requestedCount: parsed.data.requestedCount,
+          availableCount: availSearch.totalCount,
+          approvedCount: Math.min(parsed.data.requestedCount, availSearch.totalCount),
           orderStatus: 'submitted',
         },
       })
@@ -252,9 +265,26 @@ ordersRouter.post('/:id/approve', requireAuth, requirePermission('orders:approve
     return;
   }
 
+  let availableCount = order.availableCount;
+  let approvedCount = order.approvedCount;
+  if (availableCount === 0) {
+    const countCheck = await executeStructuredSearch({
+      entity: order.targetEntityType as 'student' | 'hr_contact' | 'candidate',
+      filterAst: (order.filterCriteriaJson as unknown as FilterGroup) ?? { logic: 'AND', conditions: [] },
+      onlyApprovedForSharing: true,
+      excludeDuplicates: true,
+      page: 1,
+      limit: 1,
+    });
+    availableCount = countCheck.totalCount;
+    approvedCount = Math.min(order.requestedCount, availableCount);
+  }
+
   const updated = await prisma.customerOrder.update({
     where: { id: order.id },
     data: {
+      availableCount,
+      approvedCount,
       orderStatus: 'approved',
       approvedById: req.user!.id,
       approvedAt: new Date(),

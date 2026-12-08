@@ -198,14 +198,15 @@ function compileHrLeaf(leaf: FilterLeaf): Prisma.HrContactWhereInput {
 }
 
 function compileGroup<T>(
-  group: FilterGroup,
+  group: FilterGroup | undefined | null,
   leafCompiler: (leaf: FilterLeaf) => T
 ): T {
-  const compiledChildren = group.conditions.map((c) =>
+  const conditions = Array.isArray(group?.conditions) ? group.conditions : [];
+  const compiledChildren = conditions.map((c) =>
     isGroup(c) ? compileGroup(c, leafCompiler) : leafCompiler(c)
   );
   if (compiledChildren.length === 0) return {} as T;
-  return (group.logic === 'OR' ? { OR: compiledChildren } : { AND: compiledChildren }) as T;
+  return (group?.logic === 'OR' ? { OR: compiledChildren } : { AND: compiledChildren }) as T;
 }
 
 export async function executeStructuredSearch(input: SearchQueryInput, user?: AuthUser) {
@@ -295,7 +296,8 @@ export async function executeStructuredSearch(input: SearchQueryInput, user?: Au
   }
 
   if (input.entity === 'candidate') {
-    const skillConds = input.filterAst.conditions.filter((c): c is FilterLeaf => !isGroup(c) && c.field === 'skill');
+    const conds = Array.isArray(input.filterAst?.conditions) ? input.filterAst.conditions : [];
+    const skillConds = conds.filter((c): c is FilterLeaf => !isGroup(c) && c.field === 'skill');
     const where: Prisma.CandidateWhereInput = {
       recordStatus: 'active',
       ...(restrictSharing ? { sharingEligibility: { in: ['approved_all', 'approved_restricted'] }, approvalStatus: 'approved' } : {}),
