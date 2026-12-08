@@ -27,7 +27,7 @@ export default function ImportsPage() {
   const [rowFilter, setRowFilter] = useState('');
   const [sourceId, setSourceId] = useState('');
   const [entityType, setEntityType] = useState<'student' | 'hr_contact' | 'company' | 'college' | 'candidate'>('student');
-  const [importMode, setImportMode] = useState<'file' | 'gsheet' | 'manual'>('file');
+  const [importMode, setImportMode] = useState<'file' | 'multi' | 'gsheet' | 'manual'>('file');
   const [file, setFile] = useState<File | null>(null);
   const [sheetUrl, setSheetUrl] = useState('');
   const [manualJson, setManualJson] = useState('[\n  {"full_name": "Demo Student", "email": "demo.stu@college.edu", "mobile": "9848011122", "college_name": "G. Pulla Reddy Engineering College", "city": "Kurnool", "district": "Kurnool", "state": "Andhra Pradesh", "branch": "CSE", "current_year_of_study": 1, "graduation_year": 2030, "skills": "Python, SQL"}\n]');
@@ -67,7 +67,19 @@ export default function ImportsPage() {
     setMsg('');
     try {
       let res: any;
-      if (importMode === 'file') {
+      if (importMode === 'multi') {
+        if (!file) return;
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('sourceId', sourceId);
+        res = await apiFetch('/imports/upload-multi', { method: 'POST', body: fd });
+        await loadMeta();
+        const summary = (res.sheets ?? [])
+          .map((s: any) => `${s.sheetName} -> ${s.entityType} (${s.importedRows}/${s.totalRows})`)
+          .join(' | ');
+        setMsg(`Multi-tab workbook imported: ${summary || 'No data rows found'}`);
+        return;
+      } else if (importMode === 'file') {
         if (!file) return;
         const fd = new FormData();
         fd.append('file', file);
@@ -225,6 +237,15 @@ export default function ImportsPage() {
           </button>
           <button
             type="button"
+            onClick={() => setImportMode('multi')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              importMode === 'multi' ? 'bg-[#1B1926] text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
+            }`}
+          >
+            Multi-Tab Excel (.xlsx Auto-Split)
+          </button>
+          <button
+            type="button"
             onClick={() => setImportMode('gsheet')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               importMode === 'gsheet' ? 'bg-[#1B1926] text-white shadow-sm' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900'
@@ -244,16 +265,18 @@ export default function ImportsPage() {
         </div>
 
         <form onSubmit={handleStageUpload} className="grid grid-cols-1 gap-3 md:grid-cols-4">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-700">Target Database</label>
-            <select value={entityType} onChange={(e) => setEntityType(e.target.value as any)} className="exec-input">
-              <option value="student">Student Database</option>
-              <option value="hr_contact">HR & Company Database</option>
-              <option value="company">Company Database</option>
-              <option value="college">College Database</option>
-              <option value="candidate">Candidates Database</option>
-            </select>
-          </div>
+          {importMode !== 'multi' && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-zinc-700">Target Database</label>
+              <select value={entityType} onChange={(e) => setEntityType(e.target.value as any)} className="exec-input">
+                <option value="student">Student Database</option>
+                <option value="hr_contact">HR & Company Database</option>
+                <option value="company">Company Database</option>
+                <option value="college">College Database</option>
+                <option value="candidate">Candidates Database</option>
+              </select>
+            </div>
+          )}
           <div>
             <label className="mb-1 block text-xs font-medium text-zinc-700">Data Source</label>
             <select value={sourceId} onChange={(e) => setSourceId(e.target.value)} className="exec-input">
@@ -263,12 +286,14 @@ export default function ImportsPage() {
             </select>
           </div>
 
-          {importMode === 'file' && (
+          {(importMode === 'file' || importMode === 'multi') && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-700">Select File</label>
+              <label className="mb-1 block text-xs font-medium text-zinc-700">
+                {importMode === 'multi' ? 'Select Multi-Tab .xlsx Workbook' : 'Select File'}
+              </label>
               <input
                 type="file"
-                accept=".xlsx,.csv,.txt"
+                accept={importMode === 'multi' ? '.xlsx' : '.xlsx,.csv,.txt'}
                 required
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                 className="block w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-600 file:mr-2.5 file:rounded-md file:border-0 file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-zinc-700"

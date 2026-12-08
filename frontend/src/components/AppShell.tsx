@@ -82,6 +82,7 @@ const CUSTOMER_NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: 'My Workspace',
     items: [
       { href: '/portal', label: 'Overview', icon: LayoutDashboard },
+      { href: '/portal/available', label: 'Available data', icon: Database },
       { href: '/portal/orders', label: 'My orders', icon: ReceiptText, badgeKey: 'orders' },
       { href: '/portal/datasets', label: 'My datasets', icon: Upload, badgeKey: 'datasets' },
       { href: '/portal/new', label: 'New request', icon: Plus },

@@ -4,9 +4,126 @@ import { EntityType, Prisma } from '@prisma/client';
 import { prisma, withRlsContext } from '../../core/prisma';
 import { AuthenticatedRequest, requireAuth, requirePermission, requireRoles } from '../../core/auth';
 import { executeStructuredSearch, FilterGroup } from '../search/search.service';
+import { maskEmail, maskPhone } from '../../core/normalization';
 import { recordAudit } from '../../core/audit';
 
 export const ordersRouter = Router();
+
+// Customer Portal: Fixed 5-record sample catalog preview (masked contact info) + platform counts
+ordersRouter.get('/available-catalog', requireAuth, requireRoles('customer'), async (_req: AuthenticatedRequest, res: Response) => {
+  const [
+    totalStudents,
+    totalHr,
+    totalCompanies,
+    totalColleges,
+    totalCandidates,
+    sampleStudents,
+    sampleHr,
+    sampleCompanies,
+    sampleColleges,
+    sampleCandidates,
+  ] = await Promise.all([
+    prisma.student.count({ where: { recordStatus: 'active' } }),
+    prisma.hrContact.count({ where: { recordStatus: 'active' } }),
+    prisma.company.count({ where: { recordStatus: 'active' } }),
+    prisma.college.count({ where: { recordStatus: 'active' } }),
+    prisma.candidate.count({ where: { recordStatus: 'active' } }),
+    prisma.student.findMany({
+      where: { recordStatus: 'active' },
+      include: { college: { include: { location: true } }, branch: true, skills: { include: { skill: true } } },
+      orderBy: { createdAt: 'asc' },
+      take: 5,
+    }),
+    prisma.hrContact.findMany({
+      where: { recordStatus: 'active' },
+      include: { company: true, officeLocation: true, hiringRoles: { include: { roleCategory: true } } },
+      orderBy: { createdAt: 'asc' },
+      take: 5,
+    }),
+    prisma.company.findMany({
+      where: { recordStatus: 'active' },
+      include: { industry: true, hqLocation: true },
+      orderBy: { createdAt: 'asc' },
+      take: 5,
+    }),
+    prisma.college.findMany({
+      where: { recordStatus: 'active' },
+      include: { location: true },
+      orderBy: { createdAt: 'asc' },
+      take: 5,
+    }),
+    prisma.candidate.findMany({
+      where: { recordStatus: 'active' },
+      include: { currentLocation: true, skills: { include: { skill: true } } },
+      orderBy: { createdAt: 'asc' },
+      take: 5,
+    }),
+  ]);
+
+  res.json({
+    counts: {
+      students: totalStudents,
+      hrContacts: totalHr,
+      companies: totalCompanies,
+      colleges: totalColleges,
+      candidates: totalCandidates,
+    },
+    samples: {
+      students: sampleStudents.map((s) => ({
+        id: s.id,
+        uid: s.studentUid,
+        fullName: s.fullName,
+        college: s.college?.name ?? '—',
+        location: [s.college?.location?.city, s.college?.location?.state].filter(Boolean).join(', ') || '—',
+        branch: s.branch?.name ?? '—',
+        graduationYear: s.graduationYear ?? '—',
+        skills: (s.skills ?? []).map((sk) => sk.skill?.name).filter(Boolean).slice(0, 3).join(', ') || '—',
+        email: maskEmail(s.email),
+        mobile: maskPhone(s.mobileE164),
+        verificationStatus: s.overallVerificationStatus,
+      })),
+      hrContacts: sampleHr.map((h) => ({
+        id: h.id,
+        uid: h.hrUid,
+        fullName: h.fullName,
+        designation: h.designation ?? '—',
+        company: h.company?.name ?? '—',
+        location: [h.officeLocation?.city, h.officeLocation?.state].filter(Boolean).join(', ') || '—',
+        hiringRoles: (h.hiringRoles ?? []).map((r) => r.roleCategory?.name).filter(Boolean).slice(0, 2).join(', ') || '—',
+        officialEmail: maskEmail(h.officialEmail),
+        professionalPhone: maskPhone(h.professionalPhoneE164),
+        verificationStatus: h.overallVerificationStatus,
+      })),
+      companies: sampleCompanies.map((c) => ({
+        id: c.id,
+        uid: c.companyUid,
+        name: c.name,
+        industry: c.industry?.name ?? '—',
+        companyType: c.companyType ?? '—',
+        location: [c.hqLocation?.city, c.hqLocation?.state].filter(Boolean).join(', ') || '—',
+        verificationStatus: c.overallVerificationStatus,
+      })),
+      colleges: sampleColleges.map((col) => ({
+        id: col.id,
+        uid: col.collegeUid,
+        name: col.name,
+        universityAffiliation: col.universityAffiliation ?? '—',
+        location: [col.location?.city, col.location?.state].filter(Boolean).join(', ') || '—',
+        verificationStatus: col.overallVerificationStatus,
+      })),
+      candidates: sampleCandidates.map((cand) => ({
+        id: cand.id,
+        uid: cand.candidateUid,
+        fullName: cand.fullName,
+        qualification: cand.highestQualification ?? '—',
+        experienceMonths: cand.totalExperienceMonths,
+        location: [cand.currentLocation?.city, cand.currentLocation?.state].filter(Boolean).join(', ') || '—',
+        skills: (cand.skills ?? []).map((sk) => sk.skill?.name).filter(Boolean).slice(0, 3).join(', ') || '—',
+        verificationStatus: cand.overallVerificationStatus,
+      })),
+    },
+  });
+});
 
 // Customer Portal: View ONLY own orders (enforced by app + PostgreSQL RLS)
 ordersRouter.get('/my', requireAuth, requireRoles('customer'), async (req: AuthenticatedRequest, res: Response) => {

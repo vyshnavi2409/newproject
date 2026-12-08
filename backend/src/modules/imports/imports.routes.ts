@@ -140,6 +140,92 @@ importsRouter.post(
   }
 );
 
+// Auto-segregate multi-tab Excel (.xlsx) workbook into Colleges, Companies, HR Contacts, Students, Candidates
+importsRouter.post(
+  '/upload-multi',
+  requireAuth,
+  requirePermission('imports:manage'),
+  upload.single('file'),
+  async (req: AuthenticatedRequest, res: Response) => {
+    if (!req.file) {
+      res.status(400).json({ error: 'Excel (.xlsx) file is required' });
+      return;
+    }
+    const schema = z.object({ sourceId: z.string().uuid() });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.flatten() });
+      return;
+    }
+
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(req.file.buffer as any);
+    if (wb.worksheets.length === 0) {
+      res.status(400).json({ error: 'No worksheets found in workbook' });
+      return;
+    }
+
+    const inferEntityType = (sheetName: string, headers: string[]): EntityType => {
+      const s = sheetName.toLowerCase();
+      const h = headers.join(' ').toLowerCase();
+      if (s.includes('college') || h.includes('university_affiliation') || h.includes('placement_cell')) return 'college';
+      if (s.includes('hr') || h.includes('official_email') || h.includes('hiring_role') || h.includes('designation')) return 'hr_contact';
+      if (s.includes('compan') || (h.includes('company_type') && !h.includes('official_email'))) return 'company';
+      if (s.includes('candidat') || h.includes('highest_qualification') || h.includes('notice_period')) return 'candidate';
+      return 'student';
+    };
+
+    const results: Array<{ sheetName: string; entityType: EntityType; totalRows: number; importedRows: number; batchId: string }> = [];
+
+    for (const ws of wb.worksheets) {
+      if (ws.rowCount < 2) continue;
+      const singleWb = new ExcelJS.Workbook();
+      const copyWs = singleWb.addWorksheet(ws.name);
+      const headers: string[] = [];
+      ws.eachRow((row, rowNumber) => {
+        const vals = (row.values as unknown[]).slice(1);
+        if (rowNumber === 1) {
+          vals.forEach((v) => headers.push(String(v ?? '')));
+        }
+        copyWs.addRow(vals);
+      });
+      const buf = Buffer.from(await singleWb.xlsx.writeBuffer());
+      const entityType = inferEntityType(ws.name, headers);
+
+      const staged = await createImportBatchFromBuffer({
+        buffer: buf,
+        fileName: `${req.file.originalname} [${ws.name}]`,
+        fileFormat: 'xlsx',
+        sourceId: parsed.data.sourceId,
+        entityType,
+        uploadedById: req.user!.id,
+      });
+      await validateAndScanBatch(staged.batch.id);
+      const committed = await commitImportBatch({
+        batchId: staged.batch.id,
+        approvedById: req.user!.id,
+      });
+
+      results.push({
+        sheetName: ws.name,
+        entityType,
+        totalRows: committed.totalRows,
+        importedRows: committed.importedRows,
+        batchId: committed.id,
+      });
+    }
+
+    await recordAudit({
+      req,
+      action: 'IMPORT_MULTI_TAB_WORKBOOK',
+      resourceType: 'import_batch',
+      details: { fileName: req.file.originalname, sheets: results },
+    });
+
+    res.status(201).json({ sheets: results });
+  }
+);
+
 // Google Sheets CSV export URL or pasted CSV/TSV ingestion -> same 10-step staging pipeline
 importsRouter.post('/google-sheet', requireAuth, requirePermission('imports:manage'), async (req: AuthenticatedRequest, res: Response) => {
   const schema = z.object({
@@ -160,8 +246,9 @@ importsRouter.post('/google-sheet', requireAuth, requirePermission('imports:mana
     // Convert standard Google Sheets /edit URL into /export?format=csv automatically
     let targetUrl = parsed.data.sheetUrl;
     const match = targetUrl.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+    const gidMatch = targetUrl.match(/[?#&]gid=(\d+)/);
     if (match && !targetUrl.includes('/export')) {
-      targetUrl = `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=csv`;
+      targetUrl = `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=csv${gidMatch ? `&gid=${gidMatch[1]}` : ''}`;
     }
     const resp = await fetch(targetUrl);
     if (!resp.ok) {

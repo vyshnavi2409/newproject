@@ -20,13 +20,15 @@ import { apiFetch, getDownloadUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { ScenicHorizonBackdrop } from '@/components/ScenicHorizonBackdrop';
 
-export type PortalTab = 'overview' | 'orders' | 'datasets' | 'new' | 'profile';
+export type PortalTab = 'overview' | 'available' | 'orders' | 'datasets' | 'new' | 'profile';
 
 export function PortalWorkspace({ tab }: { tab: PortalTab }) {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [orders, setOrders] = useState<any[]>([]);
   const [customer, setCustomer] = useState<any>(null);
+  const [catalog, setCatalog] = useState<any>(null);
+  const [catalogTab, setCatalogTab] = useState<'students' | 'hrContacts' | 'companies' | 'colleges' | 'candidates'>('students');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
@@ -39,9 +41,13 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
 
   const load = async () => {
     try {
-      const data = await apiFetch('/orders/my');
+      const [data, cat] = await Promise.all([
+        apiFetch('/orders/my'),
+        tab === 'available' ? apiFetch('/orders/available-catalog').catch(() => null) : Promise.resolve(null),
+      ]);
       setOrders(data.orders ?? []);
       setCustomer(data.customer ?? null);
+      if (cat) setCatalog(cat);
     } finally {
       setLoading(false);
     }
@@ -98,6 +104,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
           <div>
             <h1 className="font-editorial text-3xl font-normal tracking-tight text-zinc-900">
               {tab === 'overview' && 'Customer Workspace Overview'}
+              {tab === 'available' && 'Available Data Catalog'}
               {tab === 'orders' && 'My Orders'}
               {tab === 'datasets' && 'My Datasets'}
               {tab === 'new' && 'Submit New Dataset Request'}
@@ -125,6 +132,86 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
       )}
 
       {/* OVERVIEW VIEW */}
+      {tab === 'available' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {[
+              { key: 'students', label: 'Students', count: catalog?.counts?.students ?? 0 },
+              { key: 'hrContacts', label: 'HR Contacts', count: catalog?.counts?.hrContacts ?? 0 },
+              { key: 'companies', label: 'Companies', count: catalog?.counts?.companies ?? 0 },
+              { key: 'colleges', label: 'Colleges', count: catalog?.counts?.colleges ?? 0 },
+              { key: 'candidates', label: 'Candidates', count: catalog?.counts?.candidates ?? 0 },
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setCatalogTab(item.key as any)}
+                className={`exec-card p-4 text-left transition ${
+                  catalogTab === item.key ? 'border-[#0284C7] bg-[#F0F9FF]/60 ring-2 ring-[#0284C7]/15' : 'hover:border-sky-200'
+                }`}
+              >
+                <div className="text-[11px] font-medium text-zinc-500">{item.label}</div>
+                <div className="mt-1 text-2xl font-semibold text-zinc-900 tabular-nums">{item.count.toLocaleString()}</div>
+                <div className="mt-0.5 text-[10px] font-medium text-[#0284C7]">Preview 5 samples</div>
+              </button>
+            ))}
+          </div>
+
+          <div className="exec-card space-y-3 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-zinc-900">Fixed 5-Record Sample Preview</h2>
+                <p className="text-xs text-zinc-500">
+                  Contact details are masked in preview. Interested in this dataset? Submit a request to purchase full verified records.
+                </p>
+              </div>
+              <Link href="/portal/new" className="exec-btn-primary inline-flex items-center gap-1.5">
+                Request / Buy Full Dataset <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="exec-table-wrap">
+              <table className="min-w-full divide-y divide-zinc-200/80 text-xs">
+                <thead>
+                  <tr>
+                    <th className="exec-th">ID</th>
+                    <th className="exec-th">Name</th>
+                    <th className="exec-th">Details</th>
+                    <th className="exec-th">Location</th>
+                    <th className="exec-th">Contact (Masked)</th>
+                    <th className="exec-th">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 bg-white">
+                  {(catalog?.samples?.[catalogTab] ?? []).map((row: any) => (
+                    <tr key={row.id}>
+                      <td className="exec-td font-mono text-[11px] text-zinc-500">{row.uid}</td>
+                      <td className="exec-td font-semibold text-zinc-900">{row.fullName || row.name}</td>
+                      <td className="exec-td text-zinc-600">
+                        {row.college || row.company || row.industry || row.universityAffiliation || row.qualification}
+                        {row.branch ? ` • ${row.branch}` : row.designation ? ` • ${row.designation}` : ''}
+                      </td>
+                      <td className="exec-td text-zinc-600">{row.location}</td>
+                      <td className="exec-td font-mono text-[11px] text-zinc-500">
+                        {row.email || row.officialEmail || '—'} {row.mobile || row.professionalPhone ? `• ${row.mobile || row.professionalPhone}` : ''}
+                      </td>
+                      <td className="exec-td">
+                        <span className="rounded-full border border-sky-200 bg-[#F0F9FF] px-2 py-0.5 text-[10px] font-medium text-[#0369A1]">
+                          {row.verificationStatus}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                  {(catalog?.samples?.[catalogTab] ?? []).length === 0 && (
+                    <tr><td colSpan={6} className="py-8 text-center text-xs text-zinc-400">No sample records available yet.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
       {tab === 'overview' && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
