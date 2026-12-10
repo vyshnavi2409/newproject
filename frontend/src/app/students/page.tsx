@@ -203,7 +203,16 @@ export default function StudentsPage() {
               <tr key={s.id} className="transition hover:bg-zinc-50/80">
                 <td className="exec-td"><input type="checkbox" checked={selectedIds.includes(s.id)} onChange={() => toggleSelect(s.id)} /></td>
                 {visibleCols.includes('studentUid') && <td className="exec-td font-mono text-[11px] text-zinc-500">{s.studentUid}</td>}
-                {visibleCols.includes('fullName') && <td className="exec-td font-semibold text-zinc-900">{s.fullName}</td>}
+                {visibleCols.includes('fullName') && (
+                  <td className="exec-td">
+                    <div className="font-semibold text-zinc-900">{s.fullName}</div>
+                    {s.jobPreferences?.hallTicket && (
+                      <div className="mt-0.5 font-mono text-[10px] text-[#0369A1]">
+                        HT: {s.jobPreferences.hallTicket}{s.jobPreferences.rank ? ` • Rank ${s.jobPreferences.rank}` : ''}
+                      </div>
+                    )}
+                  </td>
+                )}
                 {visibleCols.includes('email') && <td className="exec-td text-zinc-600">{s.email || '—'}</td>}
                 {visibleCols.includes('mobileE164') && <td className="exec-td font-mono text-[11px] text-zinc-600">{s.mobileE164 || '—'}</td>}
                 {visibleCols.includes('college') && (
