@@ -221,6 +221,56 @@ ordersRouter.post('/my', requireAuth, requireRoles('customer'), async (req: Auth
   res.status(201).json({ order });
 });
 
+// Customer Portal: Simulated Razorpay Test-Mode Payment for Demo
+ordersRouter.post('/my/:id/demo-pay', requireAuth, requireRoles('customer'), async (req: AuthenticatedRequest, res: Response) => {
+  if (!req.user?.customerId) {
+    res.status(403).json({ error: 'Customer profile not linked' });
+    return;
+  }
+  const orderId = String(req.params.id);
+  const schema = z.object({
+    paymentMethod: z.enum(['upi', 'card', 'netbanking']).default('upi'),
+    amount: z.number().positive().optional(),
+  });
+  const parsed = schema.safeParse(req.body ?? {});
+  const method = parsed.success ? parsed.data.paymentMethod : 'upi';
+
+  const existing = await withRlsContext(
+    { roleCode: req.user.roleCode, userId: req.user.id, customerId: req.user.customerId },
+    (tx) => tx.customerOrder.findFirst({ where: { id: orderId, customerId: req.user!.customerId! } })
+  );
+  if (!existing) {
+    res.status(404).json({ error: 'Order not found' });
+    return;
+  }
+
+  const amount = Number(existing.quotedAmount ?? parsed.data?.amount ?? 25000);
+  const paymentId = `pay_demo_RZP${Date.now().toString(36).toUpperCase()}`;
+
+  const updated = await withRlsContext(
+    { roleCode: req.user.roleCode, userId: req.user.id, customerId: req.user.customerId },
+    (tx) =>
+      tx.customerOrder.update({
+        where: { id: existing.id },
+        data: {
+          quotedAmount: existing.quotedAmount ?? amount,
+          paymentStatus: 'paid',
+        },
+      })
+  );
+
+  await recordAudit({
+    req,
+    actorUserId: req.user.id,
+    action: 'CUSTOMER_DEMO_PAYMENT_COMPLETED',
+    resourceType: 'customer_order',
+    resourceId: existing.id,
+    details: { orderUid: existing.orderUid, gateway: 'razorpay_demo', paymentId, method, amount },
+  });
+
+  res.json({ order: updated, paymentId, amount, method });
+});
+
 // Internal Team: List all orders
 ordersRouter.get('/', requireAuth, requirePermission('orders:scope'), async (req, res: Response) => {
   const status = req.query.status ? String(req.query.status) : undefined;

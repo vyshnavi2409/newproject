@@ -15,6 +15,10 @@ import {
   Phone,
   ArrowRight,
   Clock,
+  CreditCard,
+  CheckCircle2,
+  X,
+  Lock,
 } from 'lucide-react';
 import { apiFetch, getDownloadUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -29,6 +33,10 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
   const [customer, setCustomer] = useState<any>(null);
   const [catalog, setCatalog] = useState<any>(null);
   const [catalogTab, setCatalogTab] = useState<'students' | 'hrContacts' | 'companies' | 'colleges' | 'candidates'>('students');
+  const [payOrder, setPayOrder] = useState<any>(null);
+  const [payMethod, setPayMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
+  const [paying, setPaying] = useState(false);
+  const [payReceipt, setPayReceipt] = useState<{ paymentId: string; amount: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
@@ -92,6 +100,25 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
       }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const submitDemoPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!payOrder || paying) return;
+    setPaying(true);
+    try {
+      await new Promise((r) => setTimeout(r, 700));
+      const amt = Number(payOrder.quotedAmount || 25000);
+      const res = await apiFetch(`/orders/my/${payOrder.id}/demo-pay`, {
+        method: 'POST',
+        body: JSON.stringify({ paymentMethod: payMethod, amount: amt }),
+      });
+      setPayReceipt({ paymentId: res.paymentId, amount: res.amount ?? amt });
+      setNotice(`Demo Razorpay payment successful (${res.paymentId}) for ${payOrder.orderUid}.`);
+      await load();
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -292,8 +319,16 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                     >
                       <Download className="h-3.5 w-3.5" /> Download {o.exports[0].datasetUid}.{o.exports[0].exportFormat}
                     </a>
+                  ) : o.paymentStatus !== 'paid' ? (
+                    <button
+                      type="button"
+                      onClick={() => { setPayOrder(o); setPayReceipt(null); setPayMethod('upi'); }}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0284C7] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0369A1]"
+                    >
+                      <CreditCard className="h-3.5 w-3.5" /> Pay Now (Razorpay)
+                    </button>
                   ) : (
-                    <span className="text-xs text-zinc-400">Pending admin preparation</span>
+                    <span className="text-xs text-emerald-700 font-medium">Paid • Pending admin export</span>
                   )}
                 </div>
               ))}
@@ -340,9 +375,18 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                       <Download className="h-4 w-4" /> Download {ex.datasetUid}.{ex.exportFormat} ({ex.recordCount.toLocaleString()} rows)
                     </a>
                   ))}
-                  {(o.exports ?? []).length === 0 && (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
-                      <PackageCheck className="h-4 w-4" /> Pending preparation / approval
+                  {(o.exports ?? []).length === 0 && o.paymentStatus !== 'paid' && (
+                    <button
+                      type="button"
+                      onClick={() => { setPayOrder(o); setPayReceipt(null); setPayMethod('upi'); }}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#0284C7] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0369A1]"
+                    >
+                      <CreditCard className="h-4 w-4" /> Pay ₹{Number(o.quotedAmount || 25000).toLocaleString()} (Razorpay Demo)
+                    </button>
+                  )}
+                  {(o.exports ?? []).length === 0 && o.paymentStatus === 'paid' && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                      <PackageCheck className="h-4 w-4" /> Payment received • Pending admin export
                     </span>
                   )}
                 </div>
@@ -535,6 +579,116 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                   {p}
                 </span>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Simulated Razorpay Test-Mode Checkout Modal */}
+      {payOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between bg-[#072654] px-5 py-4 text-white">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#3395FF] font-bold text-white">R</div>
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-bold">
+                    <span>DataIntel</span>
+                    <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+                      Test Mode
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-sky-200">Order {payOrder.orderUid} • Razorpay Demo Checkout</div>
+                </div>
+              </div>
+              <button type="button" onClick={() => setPayOrder(null)} className="rounded-lg p-1 text-sky-200 hover:bg-white/10 hover:text-white">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5">
+              {payReceipt ? (
+                <div className="space-y-4 py-3 text-center">
+                  <CheckCircle2 className="mx-auto h-11 w-11 text-emerald-600" />
+                  <div>
+                    <h3 className="text-base font-bold text-zinc-900">Payment Successful</h3>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      Paid <b className="text-zinc-900">₹{payReceipt.amount.toLocaleString()}</b> via Razorpay Demo
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-[#0369A1]">Transaction ID: {payReceipt.paymentId}</p>
+                  </div>
+                  <button type="button" onClick={() => setPayOrder(null)} className="exec-btn-primary w-full justify-center">
+                    Done
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={submitDemoPayment} className="space-y-4">
+                  <div className="flex items-center justify-between rounded-xl border border-zinc-200 bg-[#F8FAFC] px-4 py-3">
+                    <div>
+                      <div className="text-[11px] text-zinc-500">Payable Amount</div>
+                      <div className="text-lg font-bold text-zinc-900 tabular-nums">
+                        ₹{Number(payOrder.quotedAmount || 25000).toLocaleString()}
+                      </div>
+                    </div>
+                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
+                      No real money charged
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-xs font-semibold text-zinc-700">Select Demo Payment Method</div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        ['upi', 'UPI / QR'],
+                        ['card', 'Test Card'],
+                        ['netbanking', 'Netbanking'],
+                      ].map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setPayMethod(key as any)}
+                          className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                            payMethod === key
+                              ? 'border-[#3395FF] bg-sky-50 text-[#072654] ring-2 ring-[#3395FF]/20'
+                              : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {payMethod === 'upi' && (
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-zinc-600">Test UPI ID</label>
+                      <input defaultValue="success@razorpay" className="exec-input w-full font-mono text-xs" />
+                    </div>
+                  )}
+                  {payMethod === 'card' && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <input defaultValue="4111 1111 1111 1111" className="exec-input col-span-2 font-mono text-xs" />
+                      <input defaultValue="12/29" className="exec-input font-mono text-xs" />
+                      <input defaultValue="123" className="exec-input font-mono text-xs" />
+                    </div>
+                  )}
+                  {payMethod === 'netbanking' && (
+                    <select className="exec-input w-full text-xs">
+                      <option>HDFC Bank (Test)</option>
+                      <option>ICICI Bank (Test)</option>
+                      <option>SBI (Test)</option>
+                    </select>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={paying}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3395FF] py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#1f80eb] disabled:opacity-60"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    {paying ? 'Processing Razorpay Test Payment...' : `Pay ₹${Number(payOrder.quotedAmount || 25000).toLocaleString()} (Test Mode)`}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>
