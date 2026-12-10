@@ -1,4 +1,6 @@
 import { Router, Response } from 'express';
+import ExcelJS from 'exceljs';
+import Papa from 'papaparse';
 import { z } from 'zod';
 import { EntityType } from '@prisma/client';
 import { prisma, withRlsContext } from '../../core/prisma';
@@ -114,7 +116,41 @@ exportsRouter.get('/:id/download', requireAuth, async (req: AuthenticatedRequest
     details: { datasetUid: exp.datasetUid, roleCode: user.roleCode },
   });
 
-  const buffer = await storage.getBuffer(exp.fileObjectKey);
+  let buffer: Buffer;
+  try {
+    buffer = await storage.getBuffer(exp.fileObjectKey);
+  } catch {
+    // Rebuild exact export file from persisted dataset_export_items snapshots (handles ephemeral cloud disks)
+    const items = await prisma.datasetExportItem.findMany({
+      where: { exportId: exp.id },
+      orderBy: { id: 'asc' },
+    });
+    const columns = exp.approvedFields ?? [];
+    const snapshots = items.map((i) => (i.exportedFieldsSnapshot as Record<string, unknown>) ?? {});
+
+    if (exp.exportFormat === 'csv') {
+      const csv = Papa.unparse(snapshots);
+      buffer = Buffer.from(csv, 'utf-8');
+    } else {
+      const wb = new ExcelJS.Workbook();
+      const dataSheet = wb.addWorksheet('Dataset');
+      const cols = columns.length > 0 ? columns : Object.keys(snapshots[0] ?? {});
+      dataSheet.addRow(cols);
+      dataSheet.getRow(1).font = { bold: true };
+      for (const snap of snapshots) {
+        dataSheet.addRow(cols.map((c) => snap[c] ?? ''));
+      }
+      const metaSheet = wb.addWorksheet('Dataset_Metadata');
+      metaSheet.addRow(['Field', 'Value']);
+      metaSheet.addRow(['Dataset UID', exp.datasetUid]);
+      metaSheet.addRow(['Order UID', exp.order.orderUid]);
+      metaSheet.addRow(['Version', exp.versionNumber]);
+      metaSheet.addRow(['Total Records', snapshots.length]);
+      metaSheet.addRow(['Approved Fields', cols.join(', ')]);
+      buffer = Buffer.from(await wb.xlsx.writeBuffer());
+    }
+  }
+
   const mime =
     exp.exportFormat === 'csv'
       ? 'text/csv'
