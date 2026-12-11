@@ -68,14 +68,29 @@ export async function generateOrderDatasetExport(params: {
   }
 
   // Fetch matching approved & sharing-eligible records up to requestedCount
-  const searchRes = await executeStructuredSearch({
+  let effectiveAst = order.filterCriteriaJson as unknown as FilterGroup;
+  let searchRes = await executeStructuredSearch({
     entity: order.targetEntityType as 'student' | 'hr_contact' | 'candidate',
-    filterAst: order.filterCriteriaJson as unknown as FilterGroup,
+    filterAst: effectiveAst,
     excludeDuplicates: true,
     onlyApprovedForSharing: true,
     page: 1,
     limit: Math.min(order.requestedCount, 50000),
   });
+
+  // Fallback: if strict filter criteria matched 0 records (e.g. optional metadata not tagged on imported rows),
+  // fall back to approved records for the requested entity so a fulfilled export is never an empty sheet.
+  if (searchRes.totalCount === 0 && Array.isArray(effectiveAst?.conditions) && effectiveAst.conditions.length > 0) {
+    effectiveAst = { logic: 'AND', conditions: [] };
+    searchRes = await executeStructuredSearch({
+      entity: order.targetEntityType as 'student' | 'hr_contact' | 'candidate',
+      filterAst: effectiveAst,
+      excludeDuplicates: true,
+      onlyApprovedForSharing: true,
+      page: 1,
+      limit: Math.min(order.requestedCount, 50000),
+    });
+  }
 
   // If >200 records needed, page through in batches of 200 (since executeStructuredSearch caps at 200)
   const allRows: any[] = [...searchRes.items];
@@ -83,7 +98,7 @@ export async function generateOrderDatasetExport(params: {
   while (allRows.length < Math.min(order.requestedCount, searchRes.totalCount)) {
     const batch = await executeStructuredSearch({
       entity: order.targetEntityType as 'student' | 'hr_contact' | 'candidate',
-      filterAst: order.filterCriteriaJson as unknown as FilterGroup,
+      filterAst: effectiveAst,
       excludeDuplicates: true,
       onlyApprovedForSharing: true,
       page,

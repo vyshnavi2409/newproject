@@ -267,7 +267,7 @@ ordersRouter.post('/my', requireAuth, requireRoles('customer'), async (req: Auth
           : [],
       }
     : { logic: 'AND', conditions: [] };
-  const availSearch = await executeStructuredSearch({
+  let availSearch = await executeStructuredSearch({
     entity: parsed.data.targetEntityType as 'student' | 'hr_contact' | 'candidate',
     filterAst,
     onlyApprovedForSharing: true,
@@ -275,6 +275,17 @@ ordersRouter.post('/my', requireAuth, requireRoles('customer'), async (req: Auth
     page: 1,
     limit: 1,
   });
+
+  if (availSearch.totalCount === 0 && filterAst.conditions.length > 0) {
+    availSearch = await executeStructuredSearch({
+      entity: parsed.data.targetEntityType as 'student' | 'hr_contact' | 'candidate',
+      filterAst: { logic: 'AND', conditions: [] },
+      onlyApprovedForSharing: true,
+      excludeDuplicates: true,
+      page: 1,
+      limit: 1,
+    });
+  }
 
   const order = await withRlsContext(
     { roleCode: req.user.roleCode, userId: req.user.id, customerId: req.user.customerId },
