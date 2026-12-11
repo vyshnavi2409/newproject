@@ -35,8 +35,10 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
   const [catalogTab, setCatalogTab] = useState<'students' | 'hrContacts' | 'companies' | 'colleges' | 'candidates'>('students');
   const [payOrder, setPayOrder] = useState<any>(null);
   const [payMethod, setPayMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
+  const [payUtr, setPayUtr] = useState('');
+  const [qrTestOneRupee, setQrTestOneRupee] = useState(false);
   const [paying, setPaying] = useState(false);
-  const [payReceipt, setPayReceipt] = useState<{ paymentId: string; amount: number } | null>(null);
+  const [payReceipt, setPayReceipt] = useState<{ paymentId: string; amount: number; utr?: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
@@ -244,8 +246,12 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
         method: 'POST',
         body: JSON.stringify({ paymentMethod: payMethod, amount: amt }),
       });
-      setPayReceipt({ paymentId: res.paymentId, amount: res.amount ?? amt });
-      setNotice(`Demo Razorpay payment successful (${res.paymentId}) for ${payOrder.orderUid}.`);
+      setPayReceipt({
+        paymentId: res.paymentId,
+        amount: res.amount ?? amt,
+        utr: payUtr.trim() || undefined,
+      });
+      setNotice(`Demo payment successful (${res.paymentId}) for ${payOrder.orderUid}.`);
       await load();
     } finally {
       setPaying(false);
@@ -508,7 +514,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                   {(o.exports ?? []).length === 0 && o.paymentStatus !== 'paid' && (
                     <button
                       type="button"
-                      onClick={() => { setPayOrder(o); setPayReceipt(null); setPayMethod('upi'); }}
+                      onClick={() => { setPayOrder(o); setPayReceipt(null); setPayMethod('upi'); setPayUtr(''); setQrTestOneRupee(false); }}
                       className="inline-flex items-center gap-2 rounded-lg bg-[#0284C7] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0369A1]"
                     >
                       <CreditCard className="h-4 w-4" /> Pay ₹{Number(o.quotedAmount || 25000).toLocaleString()} (Razorpay Demo)
@@ -957,6 +963,9 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                       Paid <b className="text-zinc-900">₹{payReceipt.amount.toLocaleString()}</b> via Razorpay Demo
                     </p>
                     <p className="mt-1 font-mono text-[11px] text-[#0369A1]">Transaction ID: {payReceipt.paymentId}</p>
+                    {payReceipt.utr && (
+                      <p className="mt-0.5 font-mono text-[11px] text-zinc-500">UTR Ref: {payReceipt.utr}</p>
+                    )}
                   </div>
                   <button type="button" onClick={() => setPayOrder(null)} className="exec-btn-primary w-full justify-center">
                     Done
@@ -1003,33 +1012,61 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                   {payMethod === 'upi' && (
                     <div className="space-y-3">
                       <div className="flex flex-col items-center rounded-xl border border-sky-100 bg-[#F8FAFC] p-4 text-center">
-                        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#072654]">
-                          Scan UPI QR Code (Test Mode)
+                        <div className="mb-2 flex w-full items-center justify-between">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-[#072654]">
+                            Scan UPI QR Code
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setQrTestOneRupee((v) => !v)}
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                              qrTestOneRupee
+                                ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                                : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50'
+                            }`}
+                          >
+                            {qrTestOneRupee ? 'QR Amount: ₹1 (Test)' : 'Switch QR to ₹1 Test'}
+                          </button>
                         </div>
                         <div className="relative rounded-xl border-2 border-[#3395FF]/40 bg-white p-2.5 shadow-xs">
                           <img
                             src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=4&data=${encodeURIComponent(
-                              `upi://pay?pa=dataintel@razorpay&pn=DataIntel%20Demo&am=${Number(payOrder.quotedAmount || 25000)}&cu=INR&tn=${payOrder.orderUid}`
+                              `upi://pay?pa=dataintel@razorpay&pn=DataIntel%20Platform&am=${
+                                qrTestOneRupee ? 1 : Number(payOrder.quotedAmount || 25000)
+                              }&cu=INR&tn=${payOrder.orderUid}`
                             )}`}
-                            alt="Razorpay Demo UPI QR Code"
+                            alt="UPI QR Code"
                             width={150}
                             height={150}
                             className="h-[150px] w-[150px] rounded-md"
                           />
                         </div>
                         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-medium text-zinc-500">
-                          <span className="rounded bg-white px-2 py-0.5 border border-zinc-200">GPay</span>
-                          <span className="rounded bg-white px-2 py-0.5 border border-zinc-200">PhonePe</span>
-                          <span className="rounded bg-white px-2 py-0.5 border border-zinc-200">Paytm</span>
-                          <span className="rounded bg-white px-2 py-0.5 border border-zinc-200">BHIM UPI</span>
+                          <span className="rounded border border-zinc-200 bg-white px-2 py-0.5">GPay</span>
+                          <span className="rounded border border-zinc-200 bg-white px-2 py-0.5">PhonePe</span>
+                          <span className="rounded border border-zinc-200 bg-white px-2 py-0.5">Paytm</span>
+                          <span className="rounded border border-zinc-200 bg-white px-2 py-0.5">BHIM UPI</span>
                         </div>
                         <p className="mt-1.5 text-[10px] text-zinc-400">
-                          Scan or click the button below to simulate instant QR confirmation
+                          Scan with any UPI app or click below to simulate instant confirmation
                         </p>
                       </div>
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-zinc-600">Or Pay via Test UPI ID</label>
-                        <input defaultValue="success@razorpay" className="exec-input w-full font-mono text-xs" />
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1 block text-[11px] font-medium text-zinc-600">UPI ID (Test)</label>
+                          <input defaultValue="success@razorpay" className="exec-input w-full font-mono text-xs" />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[11px] font-medium text-zinc-600">
+                            UTR / Ref No. <span className="font-normal text-zinc-400">(Optional)</span>
+                          </label>
+                          <input
+                            value={payUtr}
+                            onChange={(e) => setPayUtr(e.target.value)}
+                            placeholder="12-digit UTR"
+                            className="exec-input w-full font-mono text-xs"
+                          />
+                        </div>
                       </div>
                     </div>
                   )}
