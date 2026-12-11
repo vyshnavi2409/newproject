@@ -20,6 +20,7 @@ import { customersRouter } from './modules/customers/customers.routes';
 import { ordersRouter } from './modules/orders/orders.routes';
 import { exportsRouter } from './modules/exports/exports.routes';
 import { analyticsRouter } from './modules/analytics/analytics.routes';
+import { cleaningRouter } from './modules/cleaning/cleaning.routes';
 
 function createLoginRateLimiter() {
   const hits = new Map<string, { count: number; resetAt: number }>();
@@ -94,6 +95,7 @@ export function createApp() {
   api.use('/orders', ordersRouter);
   api.use('/exports', exportsRouter);
   api.use('/analytics', analyticsRouter);
+  api.use('/cleaning', cleaningRouter);
 
   app.use('/api/v1', api);
 

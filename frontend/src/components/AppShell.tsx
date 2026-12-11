@@ -25,6 +25,7 @@ import {
   ReceiptText,
   Upload,
   Plus,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { apiFetch } from '@/lib/api';
@@ -56,6 +57,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     title: 'Ingestion & Quality',
     items: [
       { href: '/imports', label: 'Import Management', icon: UploadCloud, permission: 'imports:manage' },
+      { href: '/cleaning', label: 'Data Cleaning', icon: Sparkles, permission: 'imports:manage' },
       { href: '/quality', label: 'Data Verification', icon: ShieldCheck, permission: 'quality:verify' },
     ],
   },
