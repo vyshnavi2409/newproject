@@ -40,22 +40,74 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
-  const [form, setForm] = useState({
-    requirementTitle: '',
-    requirementDescription: '',
-    targetEntityType: 'student',
-    requestedCount: 1000,
+  const [requestOptions, setRequestOptions] = useState<{
+    states: string[];
+    cities: string[];
+    branches: string[];
+    graduationYears: number[];
+    companyCategories: string[];
+    hiringRoles: string[];
+    skills: string[];
+  }>({
+    states: ['Andhra Pradesh', 'Telangana', 'Karnataka', 'Tamil Nadu', 'Maharashtra'],
+    cities: ['Hyderabad', 'Bengaluru', 'Chennai', 'Vijayawada', 'Visakhapatnam', 'Pune'],
+    branches: ['CSE', 'ECE', 'EEE', 'IT', 'AI/ML', 'MECH', 'CIVIL'],
+    graduationYears: [2025, 2026, 2027, 2028, 2029],
+    companyCategories: ['MNC', 'Indian IT', 'Product-Based', 'SaaS', 'Startup'],
+    hiringRoles: ['Software Developer', 'Data Analyst', 'ML Engineer', 'QA Engineer', 'DevOps Engineer', 'Intern'],
+    skills: ['Python', 'Java', 'SQL', 'React', 'Node.js', 'Machine Learning'],
   });
+  const [form, setForm] = useState({
+    targetEntityType: 'student' as 'student' | 'hr_contact' | 'candidate',
+    datasetPreset: 'All Approved Students',
+    state: 'ALL',
+    branch: 'ALL',
+    graduationYear: 'ALL',
+    city: 'ALL',
+    companyCategory: 'ALL',
+    hiringRole: 'ALL',
+    skill: 'ALL',
+    verificationLevel: 'ALL',
+    countOption: '500',
+    customCount: 1000,
+    exportFormat: 'xlsx',
+    description: '',
+  });
+
+  const PRESETS_BY_ENTITY: Record<'student' | 'hr_contact' | 'candidate', string[]> = {
+    student: [
+      'All Approved Students',
+      'Campus Hiring Cohort (Final Year)',
+      'AP EAMCET Qualified Students',
+      'Placement-Ready Engineering Students',
+      'Custom Filtered Student Dataset',
+    ],
+    hr_contact: [
+      'All Verified HR Contacts',
+      'Campus & Fresher Hiring HRs',
+      'IT & Software Company HRs',
+      'MNC & Product Company HRs',
+      'Custom Filtered HR Dataset',
+    ],
+    candidate: [
+      'All Approved Candidates',
+      'Freshers & Entry-Level Candidates',
+      'Experienced Tech Candidates',
+      'Custom Filtered Candidate Dataset',
+    ],
+  };
 
   const load = async () => {
     try {
-      const [data, cat] = await Promise.all([
+      const [data, cat, opts] = await Promise.all([
         apiFetch('/orders/my'),
         tab === 'available' ? apiFetch('/orders/available-catalog').catch(() => null) : Promise.resolve(null),
+        tab === 'new' ? apiFetch('/orders/request-options').catch(() => null) : Promise.resolve(null),
       ]);
       setOrders(data.orders ?? []);
       setCustomer(data.customer ?? null);
       if (cat) setCatalog(cat);
+      if (opts) setRequestOptions(opts);
     } finally {
       setLoading(false);
     }
@@ -64,7 +116,7 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
   useEffect(() => {
     if (authLoading || !user) return;
     load().catch(() => setLoading(false));
-  }, [authLoading, user]);
+  }, [authLoading, user, tab]);
 
   const allDatasets = orders.flatMap((o) =>
     (o.exports ?? []).map((ex: any) => ({
@@ -78,20 +130,98 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
   const fulfilledCount = orders.filter((o) => o.orderStatus === 'fulfilled').length;
   const pendingCount = orders.filter((o) => o.orderStatus !== 'fulfilled').length;
 
+  const resolvedRequestedCount =
+    form.countOption === 'custom' ? Math.max(1, Number(form.customCount) || 100) : Number(form.countOption);
+
+  const buildRequestPayload = () => {
+    const conditions: Array<{ field: string; op: string; value: string | number }> = [];
+    const filterParts: string[] = [];
+
+    if (form.targetEntityType === 'student') {
+      if (form.state !== 'ALL') {
+        conditions.push({ field: 'state', op: 'eq', value: form.state });
+        filterParts.push(`State: ${form.state}`);
+      }
+      if (form.branch !== 'ALL') {
+        const branchCode = form.branch.split(' — ')[0].trim();
+        conditions.push({ field: 'branch', op: 'eq', value: branchCode });
+        filterParts.push(`Branch: ${form.branch}`);
+      }
+      if (form.graduationYear !== 'ALL') {
+        conditions.push({ field: 'graduationYear', op: 'eq', value: Number(form.graduationYear) });
+        filterParts.push(`Batch: ${form.graduationYear}`);
+      }
+    } else if (form.targetEntityType === 'hr_contact') {
+      if (form.city !== 'ALL') {
+        conditions.push({ field: 'city', op: 'eq', value: form.city });
+        filterParts.push(`City: ${form.city}`);
+      }
+      if (form.companyCategory !== 'ALL') {
+        conditions.push({ field: 'companyCategory', op: 'contains', value: form.companyCategory });
+        filterParts.push(`Category: ${form.companyCategory}`);
+      }
+      if (form.hiringRole !== 'ALL') {
+        conditions.push({ field: 'hiringRole', op: 'contains', value: form.hiringRole });
+        filterParts.push(`Hiring Role: ${form.hiringRole}`);
+      }
+    } else if (form.targetEntityType === 'candidate') {
+      if (form.skill !== 'ALL') {
+        conditions.push({ field: 'skill', op: 'contains', value: form.skill });
+        filterParts.push(`Skill: ${form.skill}`);
+      }
+    }
+
+    if (form.verificationLevel !== 'ALL') {
+      conditions.push({ field: 'overallVerificationStatus', op: 'eq', value: form.verificationLevel });
+      filterParts.push(`Verification: ${form.verificationLevel.replace(/_/g, ' ')}`);
+    }
+
+    const titleSuffix = filterParts.length > 0 ? ` (${filterParts.slice(0, 2).join(', ')})` : '';
+    const requirementTitle = `${resolvedRequestedCount.toLocaleString()} ${form.datasetPreset}${titleSuffix}`.slice(0, 250);
+
+    const summaryLines = [
+      `Dataset: ${form.datasetPreset}`,
+      `Filters: ${filterParts.length > 0 ? filterParts.join(' | ') : 'All approved records'}`,
+      `Format: ${form.exportFormat.toUpperCase()}`,
+    ];
+    if (form.description.trim()) {
+      summaryLines.push(`Notes: ${form.description.trim()}`);
+    }
+
+    return {
+      requirementTitle,
+      requirementDescription: summaryLines.join(' • '),
+      targetEntityType: form.targetEntityType,
+      requestedCount: resolvedRequestedCount,
+      filterCriteriaJson: { logic: 'AND' as const, conditions },
+    };
+  };
+
   const submitRequirement = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setNotice('');
     try {
+      const payload = buildRequestPayload();
       await apiFetch('/orders/my', {
         method: 'POST',
-        body: JSON.stringify({ ...form, requestedCount: Number(form.requestedCount) }),
+        body: JSON.stringify(payload),
       });
       setForm({
-        requirementTitle: '',
-        requirementDescription: '',
         targetEntityType: 'student',
-        requestedCount: 1000,
+        datasetPreset: PRESETS_BY_ENTITY.student[0],
+        state: 'ALL',
+        branch: 'ALL',
+        graduationYear: 'ALL',
+        city: 'ALL',
+        companyCategory: 'ALL',
+        hiringRole: 'ALL',
+        skill: 'ALL',
+        verificationLevel: 'ALL',
+        countOption: '500',
+        customCount: 1000,
+        exportFormat: 'xlsx',
+        description: '',
       });
       await load();
       setNotice('Dataset requirement submitted successfully.');
@@ -454,60 +584,272 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
 
       {/* NEW REQUEST VIEW */}
       {tab === 'new' && (
-        <div className="max-w-xl">
-          <form onSubmit={submitRequirement} className="exec-card space-y-4 p-6">
+        <div className="max-w-2xl">
+          <form onSubmit={submitRequirement} className="exec-card space-y-5 p-6">
             <div>
               <h2 className="text-base font-semibold text-zinc-900">Request Custom Dataset</h2>
               <p className="mt-0.5 text-xs text-zinc-500">
-                Describe the cohort or company contacts you need. Platform Admin will scope availability, approve, and publish your dataset here.
+                Choose your target database and filter criteria from the dropdowns below. Platform Admin will scope availability, approve, and publish your dataset here.
               </p>
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-700">Request Title</label>
-              <input
-                required
-                placeholder="e.g. 2,000 CSE & ECE Students in Andhra Pradesh"
-                value={form.requirementTitle}
-                onChange={(e) => setForm({ ...form, requirementTitle: e.target.value })}
-                className="exec-input w-full"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-700">Filter Criteria &amp; Notes</label>
-              <textarea
-                required
-                rows={4}
-                placeholder="Specify state, district, branch, graduation year, company category, hiring roles, or skills..."
-                value={form.requirementDescription}
-                onChange={(e) => setForm({ ...form, requirementDescription: e.target.value })}
-                className="exec-input w-full"
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+            {/* Section 1: Target Database & Requirement Type */}
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-700">Target Database</label>
                 <select
                   value={form.targetEntityType}
-                  onChange={(e) => setForm({ ...form, targetEntityType: e.target.value })}
+                  onChange={(e) => {
+                    const nextEntity = e.target.value as 'student' | 'hr_contact' | 'candidate';
+                    setForm({
+                      ...form,
+                      targetEntityType: nextEntity,
+                      datasetPreset: PRESETS_BY_ENTITY[nextEntity][0],
+                      state: 'ALL',
+                      branch: 'ALL',
+                      graduationYear: 'ALL',
+                      city: 'ALL',
+                      companyCategory: 'ALL',
+                      hiringRole: 'ALL',
+                      skill: 'ALL',
+                    });
+                  }}
                   className="exec-input w-full"
                 >
                   <option value="student">Student Database</option>
-                  <option value="hr_contact">HR Database</option>
+                  <option value="hr_contact">HR Contacts Database</option>
                   <option value="candidate">Candidate Database</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-700">Requested Record Count</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={100000}
-                  value={form.requestedCount}
-                  onChange={(e) => setForm({ ...form, requestedCount: Number(e.target.value) })}
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Dataset Requirement Type</label>
+                <select
+                  value={form.datasetPreset}
+                  onChange={(e) => setForm({ ...form, datasetPreset: e.target.value })}
                   className="exec-input w-full"
-                />
+                >
+                  {PRESETS_BY_ENTITY[form.targetEntityType].map((preset) => (
+                    <option key={preset} value={preset}>{preset}</option>
+                  ))}
+                </select>
               </div>
             </div>
+
+            {/* Section 2: Contextual Filter Dropdowns */}
+            <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-4 space-y-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                Filter Criteria (Dropdowns)
+              </div>
+
+              {form.targetEntityType === 'student' && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">State</label>
+                    <select
+                      value={form.state}
+                      onChange={(e) => setForm({ ...form, state: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All States</option>
+                      {requestOptions.states.map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">Branch / Stream</label>
+                    <select
+                      value={form.branch}
+                      onChange={(e) => setForm({ ...form, branch: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Branches</option>
+                      {requestOptions.branches.map((br) => (
+                        <option key={br} value={br}>{br}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">Graduation Year / Batch</label>
+                    <select
+                      value={form.graduationYear}
+                      onChange={(e) => setForm({ ...form, graduationYear: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Graduation Years</option>
+                      {requestOptions.graduationYears.map((yr) => (
+                        <option key={yr} value={String(yr)}>{yr}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">Verification Level</label>
+                    <select
+                      value={form.verificationLevel}
+                      onChange={(e) => setForm({ ...form, verificationLevel: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Approved Records</option>
+                      <option value="format_validated">Format Validated</option>
+                      <option value="contact_verified">Contact Verified</option>
+                      <option value="fully_verified">Fully Verified</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {form.targetEntityType === 'hr_contact' && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">City / Location</label>
+                    <select
+                      value={form.city}
+                      onChange={(e) => setForm({ ...form, city: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Cities</option>
+                      {requestOptions.cities.map((ct) => (
+                        <option key={ct} value={ct}>{ct}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">Company Category</label>
+                    <select
+                      value={form.companyCategory}
+                      onChange={(e) => setForm({ ...form, companyCategory: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Company Categories</option>
+                      {requestOptions.companyCategories.map((cat) => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">Hiring Role</label>
+                    <select
+                      value={form.hiringRole}
+                      onChange={(e) => setForm({ ...form, hiringRole: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Hiring Roles</option>
+                      {requestOptions.hiringRoles.map((rl) => (
+                        <option key={rl} value={rl}>{rl}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">Verification Level</label>
+                    <select
+                      value={form.verificationLevel}
+                      onChange={(e) => setForm({ ...form, verificationLevel: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Approved Records</option>
+                      <option value="format_validated">Format Validated</option>
+                      <option value="contact_verified">Contact Verified</option>
+                      <option value="fully_verified">Fully Verified</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {form.targetEntityType === 'candidate' && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">Primary Skill</label>
+                    <select
+                      value={form.skill}
+                      onChange={(e) => setForm({ ...form, skill: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Skills</option>
+                      {requestOptions.skills.map((sk) => (
+                        <option key={sk} value={sk}>{sk}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">Verification Level</label>
+                    <select
+                      value={form.verificationLevel}
+                      onChange={(e) => setForm({ ...form, verificationLevel: e.target.value })}
+                      className="exec-input w-full bg-white"
+                    >
+                      <option value="ALL">All Approved Records</option>
+                      <option value="format_validated">Format Validated</option>
+                      <option value="contact_verified">Contact Verified</option>
+                      <option value="fully_verified">Fully Verified</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Section 3: Record Count & Export Format Dropdowns */}
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Requested Record Count</label>
+                <select
+                  value={form.countOption}
+                  onChange={(e) => setForm({ ...form, countOption: e.target.value })}
+                  className="exec-input w-full"
+                >
+                  <option value="50">50 records</option>
+                  <option value="100">100 records</option>
+                  <option value="250">250 records</option>
+                  <option value="500">500 records</option>
+                  <option value="1000">1,000 records</option>
+                  <option value="2000">2,000 records</option>
+                  <option value="5000">5,000 records</option>
+                  <option value="custom">Custom count...</option>
+                </select>
+                {form.countOption === 'custom' && (
+                  <input
+                    type="number"
+                    min={1}
+                    max={100000}
+                    value={form.customCount}
+                    onChange={(e) => setForm({ ...form, customCount: Number(e.target.value) })}
+                    placeholder="Enter custom record count"
+                    className="exec-input mt-2 w-full"
+                  />
+                )}
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Preferred Export Format</label>
+                <select
+                  value={form.exportFormat}
+                  onChange={(e) => setForm({ ...form, exportFormat: e.target.value })}
+                  className="exec-input w-full"
+                >
+                  <option value="xlsx">Excel (.xlsx)</option>
+                  <option value="csv">CSV (.csv)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Auto-generated Summary */}
+            <div className="rounded-lg border border-sky-100 bg-[#F0F9FF]/70 px-3.5 py-2.5 text-xs text-sky-900">
+              <span className="font-semibold">Request Preview: </span>
+              {buildRequestPayload().requirementTitle}
+            </div>
+
+            {/* Section 4 (Last): Optional Description */}
+            <div>
+              <label className="mb-1 block text-xs font-medium text-zinc-700">
+                Description <span className="font-normal text-zinc-400">(Optional)</span>
+              </label>
+              <textarea
+                rows={3}
+                placeholder="Add any extra instructions, college preferences, or delivery notes (optional)..."
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className="exec-input w-full"
+              />
+            </div>
+
             <div className="flex justify-end gap-2 pt-2">
               <Link href="/portal/orders" className="exec-btn-secondary">Cancel</Link>
               <button type="submit" disabled={submitting} className="exec-btn-primary">

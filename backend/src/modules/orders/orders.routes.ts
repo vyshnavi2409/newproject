@@ -9,6 +9,69 @@ import { recordAudit } from '../../core/audit';
 
 export const ordersRouter = Router();
 
+// Customer Portal: Live dropdown options for the Request Custom Dataset form
+ordersRouter.get('/request-options', requireAuth, requireRoles('customer'), async (_req: AuthenticatedRequest, res: Response) => {
+  const [locations, branches, gradYears, companyTypes, roleCategories, skills] = await Promise.all([
+    prisma.location.findMany({
+      select: { state: true, city: true },
+      take: 500,
+    }),
+    prisma.taxonomyCategory.findMany({
+      where: { taxonomyType: 'branch', isActive: true },
+      select: { code: true, name: true },
+      orderBy: { name: 'asc' },
+      take: 100,
+    }),
+    prisma.student.findMany({
+      where: { recordStatus: 'active', graduationYear: { not: null } },
+      select: { graduationYear: true },
+      distinct: ['graduationYear'],
+      orderBy: { graduationYear: 'desc' },
+      take: 20,
+    }),
+    prisma.company.findMany({
+      where: { recordStatus: 'active', companyType: { not: null } },
+      select: { companyType: true },
+      distinct: ['companyType'],
+      take: 50,
+    }),
+    prisma.taxonomyCategory.findMany({
+      where: { taxonomyType: { in: ['hiring_role', 'role_category'] }, isActive: true },
+      select: { name: true },
+      orderBy: { name: 'asc' },
+      take: 100,
+    }),
+    prisma.skill.findMany({
+      select: { name: true },
+      orderBy: { name: 'asc' },
+      take: 100,
+    }),
+  ]);
+
+  const uniq = (arr: Array<string | null | undefined>) =>
+    Array.from(new Set(arr.map((x) => (x ?? '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+
+  const states = uniq(locations.map((l) => l.state));
+  const cities = uniq(locations.map((l) => l.city));
+  const branchList = branches.map((b) => (b.code && b.code !== b.name ? `${b.code} — ${b.name}` : b.name));
+  const years = gradYears
+    .map((g) => g.graduationYear)
+    .filter((y): y is number => typeof y === 'number' && y >= 2015 && y <= 2035);
+  const categories = uniq(companyTypes.map((c) => c.companyType));
+  const roles = uniq(roleCategories.map((r) => r.name));
+  const skillList = uniq(skills.map((s) => s.name));
+
+  res.json({
+    states: states.length > 0 ? states : ['Andhra Pradesh', 'Telangana', 'Karnataka', 'Tamil Nadu', 'Maharashtra'],
+    cities: cities.length > 0 ? cities : ['Hyderabad', 'Bengaluru', 'Chennai', 'Vijayawada', 'Visakhapatnam', 'Pune'],
+    branches: branchList.length > 0 ? branchList : ['CSE', 'ECE', 'EEE', 'IT', 'AI/ML', 'MECH', 'CIVIL'],
+    graduationYears: years.length > 0 ? years : [2025, 2026, 2027, 2028, 2029],
+    companyCategories: categories.length > 0 ? categories : ['MNC', 'Indian IT', 'Product-Based', 'SaaS', 'Startup'],
+    hiringRoles: roles.length > 0 ? roles : ['Software Developer', 'Data Analyst', 'ML Engineer', 'QA Engineer', 'DevOps Engineer', 'Intern'],
+    skills: skillList.length > 0 ? skillList : ['Python', 'Java', 'SQL', 'React', 'Node.js', 'Machine Learning'],
+  });
+});
+
 // Customer Portal: Fixed 5-record sample catalog preview (masked contact info) + platform counts
 ordersRouter.get('/available-catalog', requireAuth, requireRoles('customer'), async (_req: AuthenticatedRequest, res: Response) => {
   const [
@@ -180,9 +243,15 @@ ordersRouter.post('/my', requireAuth, requireRoles('customer'), async (req: Auth
   }
   const schema = z.object({
     requirementTitle: z.string().min(3).max(255),
-    requirementDescription: z.string().min(5),
+    requirementDescription: z.string().optional().default(''),
     targetEntityType: z.enum(['student', 'hr_contact', 'candidate']).default('student'),
     requestedCount: z.number().int().min(1).max(100000),
+    filterCriteriaJson: z
+      .object({
+        logic: z.enum(['AND', 'OR']).default('AND'),
+        conditions: z.array(z.any()).default([]),
+      })
+      .optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -190,10 +259,17 @@ ordersRouter.post('/my', requireAuth, requireRoles('customer'), async (req: Auth
     return;
   }
 
-  const emptyAst: FilterGroup = { logic: 'AND', conditions: [] };
+  const filterAst: FilterGroup = parsed.data.filterCriteriaJson
+    ? {
+        logic: parsed.data.filterCriteriaJson.logic,
+        conditions: Array.isArray(parsed.data.filterCriteriaJson.conditions)
+          ? parsed.data.filterCriteriaJson.conditions
+          : [],
+      }
+    : { logic: 'AND', conditions: [] };
   const availSearch = await executeStructuredSearch({
     entity: parsed.data.targetEntityType as 'student' | 'hr_contact' | 'candidate',
-    filterAst: emptyAst,
+    filterAst,
     onlyApprovedForSharing: true,
     excludeDuplicates: true,
     page: 1,
@@ -209,7 +285,7 @@ ordersRouter.post('/my', requireAuth, requireRoles('customer'), async (req: Auth
           requirementTitle: parsed.data.requirementTitle,
           requirementDescription: parsed.data.requirementDescription,
           targetEntityType: parsed.data.targetEntityType as EntityType,
-          filterCriteriaJson: emptyAst as unknown as Prisma.InputJsonValue,
+          filterCriteriaJson: filterAst as unknown as Prisma.InputJsonValue,
           requestedCount: parsed.data.requestedCount,
           availableCount: availSearch.totalCount,
           approvedCount: Math.min(parsed.data.requestedCount, availSearch.totalCount),
