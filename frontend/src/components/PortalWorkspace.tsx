@@ -1001,9 +1001,36 @@ export function PortalWorkspace({ tab }: { tab: PortalTab }) {
                   </div>
 
                   {payMethod === 'upi' && (
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-600">Test UPI ID</label>
-                      <input defaultValue="success@razorpay" className="exec-input w-full font-mono text-xs" />
+                    <div className="space-y-3">
+                      <div className="flex flex-col items-center rounded-xl border border-sky-100 bg-[#F8FAFC] p-4 text-center">
+                        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#072654]">
+                          Scan UPI QR Code (Test Mode)
+                        </div>
+                        <div className="relative rounded-xl border-2 border-[#3395FF]/40 bg-white p-2.5 shadow-xs">
+                          <img
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&margin=4&data=${encodeURIComponent(
+                              `upi://pay?pa=dataintel@razorpay&pn=DataIntel%20Demo&am=${Number(payOrder.quotedAmount || 25000)}&cu=INR&tn=${payOrder.orderUid}`
+                            )}`}
+                            alt="Razorpay Demo UPI QR Code"
+                            width={150}
+                            height={150}
+                            className="h-[150px] w-[150px] rounded-md"
+                          />
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-medium text-zinc-500">
+                          <span className="rounded bg-white px-2 py-0.5 border border-zinc-200">GPay</span>
+                          <span className="rounded bg-white px-2 py-0.5 border border-zinc-200">PhonePe</span>
+                          <span className="rounded bg-white px-2 py-0.5 border border-zinc-200">Paytm</span>
+                          <span className="rounded bg-white px-2 py-0.5 border border-zinc-200">BHIM UPI</span>
+                        </div>
+                        <p className="mt-1.5 text-[10px] text-zinc-400">
+                          Scan or click the button below to simulate instant QR confirmation
+                        </p>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-zinc-600">Or Pay via Test UPI ID</label>
+                        <input defaultValue="success@razorpay" className="exec-input w-full font-mono text-xs" />
+                      </div>
                     </div>
                   )}
                   {payMethod === 'card' && (
